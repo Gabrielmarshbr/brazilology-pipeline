@@ -1,0 +1,63 @@
+# Identidade do canal. Para criar outro canal, copie este arquivo,
+# troque os campos e rode o fluxo com --channel <arquivo>.
+name: Brazilology
+handle: "@Brazilology"
+language: en
+tagline: "Brazil, explained to the world"
+
+audience: >
+  English-speaking adults (US, UK, Canada, Australia), 25-54, curious about Brazil
+  but knowing little beyond football, samba and beaches. Travellers, fans of
+  Brazilian culture, history lovers.
+
+narrator: >
+  The Brazilian friend who tells great stories: calm, curious, documentary tone,
+  light humour, proud of Brazil but honest. Never sensationalist, never exotic
+  stereotypes, no violence focus, no party politics or breaking news.
+
+style_rules:
+  - "Hook in the first 15 seconds: a question or a surprising fact."
+  - "Short sentences, simple words, one idea per sentence."
+  - "A twist, new question or change of scene every 60-90 seconds."
+  - "End with a conclusion that answers the hook and at most a light invitation to the next video."
+  - "Never promise in the title or hook something the video does not deliver."
+  - "Only state facts you are confident about; mark uncertainty clearly ('historians believe...')."
+
+target_words: 1500        # ~10 min de narração a 150 palavras por minuto
+sections: [8, 12]         # mínimo e máximo de seções no roteiro
+
+themes:
+  history:
+    label: "History & mysteries"
+    formats: ["The Untold Story", "Mystery Files", "Timeline", "What If..."]
+  culture:
+    label: "Culture & customs"
+    formats: ["Why Brazilians...", "The Origin of...", "Untranslatable", "Brazil vs the World"]
+  places:
+    label: "Places & nature"
+    formats: ["Unreal Places", "Top 10 Rankings", "Life in...", "Wild Brazil"]
+  surprising:
+    label: "Surprising Brazil"
+    formats: ["Made in Brazil", "By the Numbers", "Rise and Fall", "Only in Brazil"]
+
+voice:
+  engine: kokoro          # kokoro (local, grátis) ou edge (Microsoft, grátis, precisa de internet)
+  kokoro_voice: am_michael
+  edge_voice: en-US-AndrewNeural
+  speed: 1.0
+
+visual:
+  width: 1920
+  height: 1080
+  fps: 30
+  seconds_per_image: 5    # troca de imagem a cada ~5 s
+  zoom: 1.12              # zoom máximo do efeito Ken Burns
+  font: "Montserrat"      # fonte das legendas (instale no Windows)
+  subtitle_color: "&H00F5F1E8"     # off-white (formato ASS: &HAABBGGRR)
+  highlight_color: "&H0030C2F2"    # ouro #F2C230
+  music_volume: 0.08      # música de fundo bem baixa (opcional)
+
+shorts:
+  count: 3
+  min_seconds: 25
+  max_seconds: 58

@@ -1,0 +1,138 @@
+"""Brazilology: fluxo de produção de vídeos.
+
+Uso (no terminal, dentro da pasta do projeto):
+  python run.py new "Fordlândia: Henry Ford's lost city in the Amazon" --theme history --format "The Untold Story"
+  (revise videos/<slug>/script.md e, se precisar, edite videos/<slug>/script.json)
+  python run.py approve <slug>
+  python run.py build <slug>          # narração, imagens, legendas, vídeo e cortes
+  python run.py images <slug>         # só busca as imagens de novo
+  python run.py render <slug>         # só remonta o vídeo (depois de trocar imagens à mão)
+  python run.py list                  # mostra os vídeos e o status de cada um
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+
+from pipeline import assemble, images, script, shorts, subtitles, tts
+from pipeline.config import ROOT, load_channel, video_dir
+
+
+def _load(slug: str) -> tuple[dict, "Path"]:
+    vdir = ROOT / "videos" / slug
+    f = vdir / "script.json"
+    if not f.exists():
+        sys.exit(f"Não achei {f}. Rode primeiro: python run.py new \"tema\"")
+    return json.loads(f.read_text(encoding="utf-8")), vdir
+
+
+def _save(data: dict, vdir) -> None:
+    (vdir / "script.json").write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def cmd_new(a, ch):
+    out = script.generate(ch, a.topic, a.theme, a.format, a.notes or "", a.slug)
+    print(f"Roteiro pronto em {out}\\script.md")
+    print(f"Revise e depois rode: python run.py approve {out.name}")
+
+
+def cmd_approve(a, ch):
+    data, vdir = _load(a.slug)
+    script.write_review(vdir, data)  # atualiza o .md com as suas edições do .json
+    data["status"] = "approved"
+    _save(data, vdir)
+    print(f"Aprovado. Agora rode: python run.py build {a.slug}")
+
+
+def _images(ch, data, vdir):
+    print("Buscando imagens...")
+    imgs = images.fetch(ch, data["sections"], vdir / "images")
+    data["image_files"] = [[p.name for p in s] for s in imgs]
+    _save(data, vdir)
+    prompts = vdir / "images" / "ai" / "PROMPTS.txt"
+    if prompts.exists():
+        print(f"Há imagens de IA para gerar: veja {prompts}")
+    return imgs
+
+
+def _render(ch, data, vdir):
+    durations = data["durations"]
+    imgs = [[vdir / "images" / n for n in s] for s in data["image_files"]]
+    print("Gerando legendas...")
+    subs = subtitles.build_ass(ch, data["sections"], durations, vdir / "subs.ass")
+    print("Montando o vídeo (pode levar de 10 a 30 minutos)...")
+    final = assemble.build_video(ch, imgs, durations, vdir, vdir / "narration.wav", subs)
+    print("Criando os cortes verticais...")
+    outs = shorts.make_shorts(ch, data["sections"], durations, final, vdir)
+    data["status"] = "rendered"
+    _save(data, vdir)
+    print(f"\nPronto! Vídeo: {final}")
+    for o in outs:
+        print(f"Corte: {o}")
+    print(f"Créditos das imagens (para a descrição): {vdir / 'images' / 'credits.csv'}")
+
+
+def cmd_build(a, ch):
+    data, vdir = _load(a.slug)
+    if data.get("status") == "draft" and not a.force:
+        sys.exit("O roteiro ainda não foi aprovado. Revise e rode: python run.py approve " + a.slug)
+    t0 = time.time()
+    print("Gerando a narração...")
+    data["durations"] = tts.narrate(ch, data["sections"], vdir / "audio")
+    tts.join_audio(vdir / "audio", vdir / "narration.wav")
+    _save(data, vdir)
+    print(f"Narração: {sum(data['durations']) / 60:.1f} min")
+    _images(ch, data, vdir)
+    _render(ch, data, vdir)
+    print(f"Tempo total: {(time.time() - t0) / 60:.1f} min")
+
+
+def cmd_images(a, ch):
+    data, vdir = _load(a.slug)
+    _images(ch, data, vdir)
+
+
+def cmd_render(a, ch):
+    data, vdir = _load(a.slug)
+    if "durations" not in data:
+        sys.exit("Rode o build completo primeiro.")
+    _render(ch, data, vdir)
+
+
+def cmd_list(a, ch):
+    root = ROOT / "videos"
+    for d in sorted(root.glob("*/script.json")) if root.exists() else []:
+        data = json.loads(d.read_text(encoding="utf-8"))
+        print(f"{data.get('status', '?'):9} {d.parent.name}")
+
+
+def main():
+    try:  # acentos aparecem certos no terminal do Windows
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    p = argparse.ArgumentParser(description="Fluxo de produção do canal")
+    p.add_argument("--channel", help="arquivo de identidade do canal (padrão: channel/brazilology.yaml)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("new", help="gera um roteiro novo")
+    n.add_argument("topic")
+    n.add_argument("--theme", default="history", choices=["history", "culture", "places", "surprising"])
+    n.add_argument("--format", default="The Untold Story")
+    n.add_argument("--notes", help="instruções extras para o roteiro")
+    n.add_argument("--slug", help="nome da pasta do vídeo")
+    for name in ("approve", "images", "render"):
+        sub.add_parser(name).add_argument("slug")
+    b = sub.add_parser("build")
+    b.add_argument("slug")
+    b.add_argument("--force", action="store_true", help="roda mesmo sem aprovar o roteiro")
+    sub.add_parser("list")
+    a = p.parse_args()
+    ch = load_channel(a.channel)
+    {"new": cmd_new, "approve": cmd_approve, "build": cmd_build, "images": cmd_images,
+     "render": cmd_render, "list": cmd_list}[a.cmd](a, ch)
+
+
+if __name__ == "__main__":
+    main()

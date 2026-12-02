@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+videos/*/audio/
+videos/*/images/
+videos/*/clips/
+videos/*/*.mp4
+videos/*/shorts/
+music/*.mp3
