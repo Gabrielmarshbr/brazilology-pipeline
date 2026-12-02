@@ -79,13 +79,15 @@ Substitua o arquivo em `videos/<slug>/images/` (mesmo nome) e rode `python run.p
 
 **6. Publicar**
 - Miniatura: duplique o modelo no Canva e troque a foto e o texto (o roteiro sugere o texto).
-- Título, descrição e tags: estão no `script.json`. Cole os créditos das imagens na descrição.
+- Título, descrição, capítulos, links de afiliado, fontes, créditos e tags: tudo pronto em `videos/<slug>/publicar.txt`. É só copiar e colar.
 - Se usou imagem de IA realista, marque **"Conteúdo alterado ou sintético"** no envio.
 - Publique entre 14h e 17h (horário de Brasília), que é o começo da tarde nos EUA.
 
 ---
 
 ## 3. Ajustes
+
+- **Links de afiliado (Amazon):** cadastre-se no [Amazon Associates](https://affiliate-program.amazon.com/) com os dados do canal e coloque seu ID em `AMAZON_TAG` no `.env`. O roteiro sugere 2 ou 3 produtos por vídeo, e o `publicar.txt` já monta os links com o aviso obrigatório ("As an Amazon Associate..."). Os links levam para uma busca na Amazon. Para converter mais, troque por links de produto gerados no SiteStripe da Amazon. A Amazon costuma exigir as primeiras vendas nos primeiros 180 dias para aprovar a conta de vez. Para desligar, mude `affiliates.enabled` para `false` no `channel/brazilology.yaml`.
 
 - **Música de fundo:** baixe uma faixa da Biblioteca de áudio do YouTube (YouTube Studio → Biblioteca de áudio) e coloque o `.mp3` na pasta `music/`. Sem arquivo lá, o vídeo sai só com a narração.
 - **Voz:** em `channel/brazilology.yaml`, troque `kokoro_voice` (am_michael, af_heart, bm_george...) ou mude `engine` para `edge`.

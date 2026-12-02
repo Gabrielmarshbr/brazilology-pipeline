@@ -16,7 +16,7 @@ import json
 import sys
 import time
 
-from pipeline import assemble, images, script, shorts, subtitles, tts
+from pipeline import assemble, images, publish, script, shorts, subtitles, tts
 from pipeline.config import ROOT, load_channel, video_dir
 
 
@@ -68,10 +68,11 @@ def _render(ch, data, vdir):
     outs = shorts.make_shorts(ch, data["sections"], durations, final, vdir)
     data["status"] = "rendered"
     _save(data, vdir)
+    txt = publish.build(ch, data, vdir)
     print(f"\nPronto! Vídeo: {final}")
     for o in outs:
         print(f"Corte: {o}")
-    print(f"Créditos das imagens (para a descrição): {vdir / 'images' / 'credits.csv'}")
+    print(f"Texto para publicar (título, descrição, capítulos, afiliados, créditos): {txt}")
 
 
 def cmd_build(a, ch):

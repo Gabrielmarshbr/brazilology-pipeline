@@ -30,6 +30,13 @@ SCHEMA_HINT = {
         }
     ],
     "sources": [{"title": "source name", "url": "link"}],
+    "affiliate_products": [
+        {
+            "name": "product a viewer of this video would genuinely want (book, documentary, travel guide, gear)",
+            "search": "short Amazon search terms for it",
+            "why": "one line explaining the link to the video",
+        }
+    ],
     "fact_check": ["each specific fact, date or number stated, one per line, to verify"],
 }
 
@@ -59,6 +66,8 @@ TASK: write the full script for a long video.
 - Write the narration to be read aloud: no headings, no bullet points, no stage directions.
 - List real, well-known sources (books, museums, encyclopedias, academic or official sites) you
   actually relied on. If unsure about a URL, give the source name without a URL.
+- Suggest 2 or 3 affiliate_products closely tied to the topic (a real book about it, a travel guide
+  to the place, a documentary, a useful travel item). Only things that genuinely help the viewer.
 
 Return ONLY valid JSON with exactly this shape:
 {json.dumps(SCHEMA_HINT, indent=2)}
@@ -114,6 +123,9 @@ def write_review(out: Path, data: dict) -> None:
         lines += [f"> imagem ({v['source']}): {v['query']}" for v in s.get("visuals", [])]
     lines += ["", "## Checar antes de aprovar", *[f"- [ ] {f}" for f in data.get("fact_check", [])]]
     lines += ["", "## Fontes", *[f"- {x.get('title')} {x.get('url', '')}" for x in data.get("sources", [])]]
+    lines += ["", "## Produtos de afiliado sugeridos",
+              *[f"- {p.get('name')} (busca: {p.get('search')}) - {p.get('why', '')}"
+                for p in data.get("affiliate_products", [])]]
     lines += [
         "",
         "---",

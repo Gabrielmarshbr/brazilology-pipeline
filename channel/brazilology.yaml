@@ -57,6 +57,11 @@ visual:
   highlight_color: "&H0030C2F2"    # ouro #F2C230
   music_volume: 0.08      # música de fundo bem baixa (opcional)
 
+affiliates:
+  enabled: true
+  amazon_domain: www.amazon.com   # público gringo: Amazon dos EUA
+  disclosure: "As an Amazon Associate I earn from qualifying purchases. Links above are affiliate links."
+
 shorts:
   count: 3
   min_seconds: 25
