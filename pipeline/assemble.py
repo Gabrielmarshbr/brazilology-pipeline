@@ -1,7 +1,7 @@
 """Etapa 5: monta o vídeo longo com FFmpeg.
 
 Cada imagem vira um clipe com zoom ou deslocamento suave (efeito Ken Burns).
-Depois junta os clipes, a narração, a música (opcional) e as legendas.
+Depois junta os clipes, a narração, a trilha automática (pipeline/music.py) e as legendas.
 """
 from __future__ import annotations
 
@@ -10,35 +10,86 @@ import subprocess
 from pathlib import Path
 
 from .config import ROOT, Channel
+from .music import LOUDNORM, mix_filter as music_mix_filter
+
+
+def remix_audio(channel: Channel, vdir: Path) -> Path:
+    """Troca só o áudio do final.mp4 (narração + música), sem renderizar a imagem de novo: ~1 min."""
+    final, tmp = vdir / "final.mp4", vdir / "final_tmp.mp4"
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", final.name, "-i", "narration.wav"]
+    bed = vdir / "music_bed.wav"
+    if bed.exists():
+        vol = channel["visual"].get("music_volume", 0.12)
+        cmd += ["-i", bed.name, "-filter_complex", music_mix_filter("[1:a]", "[2:a]", vol),
+                "-map", "0:v", "-map", "[a]"]
+    else:
+        cmd += ["-filter_complex", f"[1:a]{LOUDNORM}[a]", "-map", "0:v", "-map", "[a]"]
+    cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", tmp.name]
+    _run(cmd, cwd=vdir)
+    tmp.replace(final)
+    return final
 
 
 def _run(cmd: list[str], cwd: Path | None = None) -> None:
     subprocess.run(cmd, check=True, cwd=cwd)
 
 
+KINDS = ["in", "out", "pan_r", "pan_l", "tilt_d", "tilt_u", "in_tl", "in_tr", "diag"]
+
+
 def _motion(kind: str, zoom: float, frames: int) -> str:
+    """Movimento de câmera com aceleração suave (começa devagar, acelera, desacelera)."""
+    f = max(frames - 1, 1)
+    e = f"((on/{f})*(on/{f})*(3-2*(on/{f})))"  # curva suave de 0 a 1
+    cx, cy = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    mx, my = "(iw-iw/zoom)", "(ih-ih/zoom)"
+    Z = max(zoom, 1.10)  # movimentos laterais precisam de folga para andar
     if kind == "in":
-        z = f"1+({zoom}-1)*on/{frames}"
-        x, y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+        z, x, y = f"1+({zoom}-1)*{e}", cx, cy
     elif kind == "out":
-        z = f"{zoom}-({zoom}-1)*on/{frames}"
-        x, y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
-    elif kind == "right":
-        z = f"{zoom}"
-        x, y = f"(iw-iw/zoom)*on/{frames}", "ih/2-(ih/zoom/2)"
-    else:  # left
-        z = f"{zoom}"
-        x, y = f"(iw-iw/zoom)*(1-on/{frames})", "ih/2-(ih/zoom/2)"
+        z, x, y = f"{zoom}-({zoom}-1)*{e}", cx, cy
+    elif kind == "pan_r":
+        z, x, y = f"{Z}", f"{mx}*{e}", cy
+    elif kind == "pan_l":
+        z, x, y = f"{Z}", f"{mx}*(1-{e})", cy
+    elif kind == "tilt_d":
+        z, x, y = f"{Z}", cx, f"{my}*{e}"
+    elif kind == "tilt_u":
+        z, x, y = f"{Z}", cx, f"{my}*(1-{e})"
+    elif kind == "in_tl":  # aproxima em direção ao terço superior esquerdo
+        z, x, y = f"1+({zoom}-1)*{e}", f"{mx}*0.3", f"{my}*0.3"
+    elif kind == "in_tr":
+        z, x, y = f"1+({zoom}-1)*{e}", f"{mx}*0.7", f"{my}*0.3"
+    else:  # diag: leve aproximação andando na diagonal
+        z, x, y = f"1.04+({Z}-1.04)*{e}", f"{mx}*{e}", f"{my}*(1-{e})*0.6"
     return f"z='{z}':x='{x}':y='{y}'"
 
 
-def make_clip(img: Path, seconds: float, out: Path, channel: Channel, kind: str) -> Path:
+def make_clip(img: Path, seconds: float, out: Path, channel: Channel, kind: str,
+              zoom: float | None = None) -> Path:
     v = channel["visual"]
     fps, w, h = v["fps"], v["width"], v["height"]
     frames = max(int(round(seconds * fps)), 1)
+    zoom = zoom or v["zoom"]
+    if img.suffix.lower() in (".mp4", ".webm", ".mov"):
+        # vídeo: corta no tempo da cena, enquadra em 16:9, sem som (a trilha é a narração + música);
+        # se o vídeo for mais curto que a cena, ele repete
+        vf = (f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
+              f"fps={fps},format=yuv420p")
+        # filme longo (arquivo histórico): começa a 20% da duração, pulando cartelas de título
+        total = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                      "-of", "csv=p=0", str(img)], capture_output=True, text=True
+                                     ).stdout.strip() or 0)
+        start = total * 0.2 if total > 60 else 0
+        _run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{start:.2f}", "-stream_loop", "-1",
+              "-i", str(img), "-vf", vf,
+              "-frames:v", str(frames), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+              "-r", str(fps), str(out)])
+        return out
     vf = (
-        f"scale=iw*2:-1:flags=lanczos,"
-        f"zoompan={_motion(kind, v['zoom'], frames)}:d={frames}:s={w}x{h}:fps={fps},"
+        # imagem bem maior que a tela antes do zoom: elimina o tremido do efeito
+        f"scale={w * 3}:-2:flags=lanczos,"
+        f"zoompan={_motion(kind, zoom, frames)}:d={frames}:s={w}x{h}:fps={fps},"
         f"format=yuv420p"
     )
     _run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf", vf,
@@ -51,8 +102,8 @@ def build_video(channel: Channel, images: list[list[Path]], durations: list[floa
                 vdir: Path, narration: Path, subs: Path) -> Path:
     clips_dir = vdir / "clips"
     clips_dir.mkdir(exist_ok=True)
-    kinds = ["in", "right", "out", "left"]
-    rnd = random.Random(42)
+    rnd = random.Random(vdir.name)  # mesma sequência para o mesmo vídeo
+    last = None
     clip_paths = []
     for si, (imgs, dur) in enumerate(zip(images, durations), 1):
         imgs = imgs or []
@@ -62,7 +113,10 @@ def build_video(channel: Channel, images: list[list[Path]], durations: list[floa
         per = dur / n
         for ii, img in enumerate(imgs, 1):
             out = clips_dir / f"s{si:02d}_{ii}.mp4"
-            make_clip(img, per, out, channel, rnd.choice(kinds))
+            # movimento diferente do anterior e intensidade variada (6% a 16% de zoom)
+            kind = rnd.choice([k for k in KINDS if k != last])
+            last = kind
+            make_clip(img, per, out, channel, kind, zoom=round(rnd.uniform(1.06, 1.16), 3))
             clip_paths.append(out)
 
     listfile = clips_dir / "list.txt"
@@ -71,16 +125,15 @@ def build_video(channel: Channel, images: list[list[Path]], durations: list[floa
     _run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "list.txt",
           "-c", "copy", str(silent.resolve())], cwd=clips_dir)
 
-    music = next(iter(sorted((ROOT / "music").glob("*.mp3"))), None)
     final = vdir / "final.mp4"
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", silent.name, "-i", narration.name]
-    if music:
-        vol = channel["visual"].get("music_volume", 0.08)
-        cmd += ["-stream_loop", "-1", "-i", str(music.resolve())]
-        afilter = f"[2:a]volume={vol}[m];[1:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]"
-        cmd += ["-filter_complex", afilter, "-map", "0:v", "-map", "[a]"]
+    bed = vdir / "music_bed.wav"
+    if bed.exists():
+        vol = channel["visual"].get("music_volume", 0.12)
+        cmd += ["-i", bed.name, "-filter_complex", music_mix_filter("[1:a]", "[2:a]", vol),
+                "-map", "0:v", "-map", "[a]"]
     else:
-        cmd += ["-map", "0:v", "-map", "1:a"]
+        cmd += ["-filter_complex", f"[1:a]{LOUDNORM}[a]", "-map", "0:v", "-map", "[a]"]
     # legendas com caminho relativo (evita problemas com C:\ no Windows)
     cmd += ["-vf", f"ass={subs.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-c:a", "aac", "-b:a", "192k", "-shortest", final.name]

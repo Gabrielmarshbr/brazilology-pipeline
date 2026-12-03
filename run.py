@@ -16,7 +16,7 @@ import json
 import sys
 import time
 
-from pipeline import assemble, images, publish, script, shorts, subtitles, tts
+from pipeline import assemble, images, music, publish, script, shorts, subtitles, tts
 from pipeline.config import ROOT, load_channel, video_dir
 
 
@@ -48,7 +48,7 @@ def cmd_approve(a, ch):
 
 def _images(ch, data, vdir):
     print("Buscando imagens...")
-    imgs = images.fetch(ch, data["sections"], vdir / "images")
+    imgs = images.fetch(ch, data["sections"], vdir / "images", data.get("topic", ""))
     data["image_files"] = [[p.name for p in s] for s in imgs]
     _save(data, vdir)
     prompts = vdir / "images" / "ai" / "PROMPTS.txt"
@@ -57,11 +57,46 @@ def _images(ch, data, vdir):
     return imgs
 
 
+def _music_bed(ch, data, vdir):
+    bed = vdir / "music_bed.wav"
+    if not ch.get("music", {}).get("enabled", True):
+        bed.unlink(missing_ok=True)
+        data["music"] = []
+        return
+    mood = data.get("music_mood") or ch.get("music", {}).get("default_mood", "documentary")
+    print(f"Preparando a trilha (clima: {mood})...")
+    data["music"] = music.make_bed(mood, vdir.name, sum(data["durations"]), bed)
+    if data["music"]:
+        print("  Faixas: " + ", ".join(data["music"]))
+    _save(data, vdir)
+
+
+def cmd_music(a, ch):
+    """Troca só a música do vídeo pronto (~1 a 3 min) e refaz os cortes e o publicar.txt."""
+    data, vdir = _load(a.slug)
+    if not (vdir / "final.mp4").exists():
+        sys.exit("Rode o build primeiro.")
+    if a.mood:
+        data["music_mood"] = a.mood
+    t0 = time.time()
+    _music_bed(ch, data, vdir)
+    print("Trocando o áudio do vídeo (sem renderizar a imagem de novo)...")
+    final = assemble.remix_audio(ch, vdir)
+    print("Refazendo os cortes verticais...")
+    outs = shorts.make_shorts(ch, data["sections"], data["durations"], final, vdir)
+    txt = publish.build(ch, data, vdir)
+    print(f"Pronto em {(time.time() - t0) / 60:.1f} min. Vídeo: {final}")
+    for o in outs:
+        print(f"Corte: {o}")
+    print(f"Créditos da música já estão em: {txt}")
+
+
 def _render(ch, data, vdir):
     durations = data["durations"]
     imgs = [[vdir / "images" / n for n in s] for s in data["image_files"]]
     print("Gerando legendas...")
     subs = subtitles.build_ass(ch, data["sections"], durations, vdir / "subs.ass")
+    _music_bed(ch, data, vdir)
     print("Montando o vídeo (pode levar de 10 a 30 minutos)...")
     final = assemble.build_video(ch, imgs, durations, vdir, vdir / "narration.wav", subs)
     print("Criando os cortes verticais...")
@@ -128,11 +163,14 @@ def main():
     b = sub.add_parser("build")
     b.add_argument("slug")
     b.add_argument("--force", action="store_true", help="roda mesmo sem aprovar o roteiro")
+    m = sub.add_parser("music", help="troca só a música do vídeo pronto (rápido)")
+    m.add_argument("slug")
+    m.add_argument("--mood", choices=music.MOODS, help="clima da trilha")
     sub.add_parser("list")
     a = p.parse_args()
     ch = load_channel(a.channel)
     {"new": cmd_new, "approve": cmd_approve, "build": cmd_build, "images": cmd_images,
-     "render": cmd_render, "list": cmd_list}[a.cmd](a, ch)
+     "render": cmd_render, "music": cmd_music, "list": cmd_list}[a.cmd](a, ch)
 
 
 if __name__ == "__main__":

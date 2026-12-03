@@ -12,18 +12,19 @@ from pathlib import Path
 from .config import Channel, env, slugify, video_dir
 
 SCHEMA_HINT = {
-    "title_options": ["3 YouTube titles, max 60 characters each"],
+    "title_options": ["3 YouTube titles, max 60 characters, main keyword near the start, curiosity without clickbait"],
     "thumbnail_text": "max 4 words, uppercase",
-    "description": "YouTube description, 2 short paragraphs",
-    "tags": ["10 tags"],
+    "music_mood": "one of: documentary, mystery, epic, nature, brazilian, tense (background music that fits the story)",
+    "description": "YouTube description, 3 short paragraphs (120-200 words): main keyword (and its spelling without accents) in the first sentence, what the viewer will learn, and a one-line invitation to subscribe",
+    "tags": ["12 to 15 tags: main keyword, its variants and accent-free spelling, people, places, broader topics, Brazilology"],
     "sections": [
         {
-            "heading": "short internal name of the section",
+            "heading": "chapter title shown to viewers on YouTube (2-6 words, with curiosity or keywords; never 'Hook', 'Intro' or 'Conclusion')",
             "narration": "the exact words the narrator says (100-180 words)",
             "visuals": [
                 {
-                    "source": "wikimedia | pexels | ai",
-                    "query": "search terms in English (or an image prompt when source is ai)",
+                    "source": "wikimedia | stock | video | archive_video | ai",
+                    "query": "2-4 English search words, proper noun first (e.g. 'Fordlandia water tower', 'Tapajos river'); no words like historic, photo, view, style. Full image prompt only when source is ai",
                 }
             ],
             "short_candidate": "true if this section works alone as a 30-58 s vertical clip",
@@ -59,10 +60,25 @@ TASK: write the full script for a long video.
 - Format: {fmt}
 - Extra notes from the creator: {notes or 'none'}
 - Length: about {channel['target_words']} words of narration in total, split into {lo} to {hi} sections.
+- Use "video" (free stock footage) for 3 to 6 visuals of moving nature or places: rivers, forests,
+  waves, cities, animals. Use "archive_video" only when real historical film of that exact subject is
+  likely to exist (e.g. "Ford assembly line"). People, documents and specific historical moments stay photos.
 - Each section gets 2 to 4 visuals. Prefer "wikimedia" for historical photos, maps, documents and
-  paintings; "pexels" for modern places, nature and city footage; "ai" only for historical scenes
+  paintings; "stock" for modern places, nature, food and city photos; "ai" only for historical scenes
   that were never photographed.
-- Mark 3 to 5 sections as short_candidate: true (they must make sense on their own).
+- HOOK (first section, 80-120 words): the first two sentences must say the main keyword and the most
+  surprising fact of the story. No slow scene-setting, no geography first, no "Welcome to the channel".
+  Open 2 or 3 loops (questions or teased facts) that the video pays off later.
+- RETENTION: end every section with a reason to keep watching (a teaser of what comes next, an open
+  question). Start each section with something concrete, never a summary.
+- SOUND HUMAN: conversational, like a friend telling a story. Use contractions (it's, didn't, can't),
+  talk to the viewer ("picture this", "here's the thing"), mix very short sentences with longer ones.
+  Avoid AI clichés: "delve", "tapestry", "testament to", "plucked straight out", "little did they know",
+  "the answer involves", "in conclusion", "it is worth noting".
+- CALLS TO ACTION: one short subscribe line around the middle, at the START of a section that is not a
+  short_candidate ("Quick pause. If you're enjoying this story, subscribe..."), and at the end a light
+  invitation that teases a related Brazilology story. Nothing else.
+- Mark 3 to 5 sections as short_candidate: true (they must make sense on their own and start strong).
 - Write the narration to be read aloud: no headings, no bullet points, no stage directions.
 - List real, well-known sources (books, museums, encyclopedias, academic or official sites) you
   actually relied on. If unsure about a URL, give the source name without a URL.
@@ -74,22 +90,84 @@ Return ONLY valid JSON with exactly this shape:
 """
 
 
+def _generate_with_fallback(client, prompt: str, config):
+    """Tenta o modelo principal e, se o Google estiver sobrecarregado (503/429/500),
+    espera e tenta de novo; depois passa para os modelos reserva (GEMINI_FALLBACK_MODELS)."""
+    import time
+    from google.genai import errors
+
+    main = env("GEMINI_MODEL", "gemini-3.5-flash")
+    extra = env("GEMINI_FALLBACK_MODELS", "gemini-3.8-flash,gemini-3.5-flash-lite") or ""
+    models = [main] + [m.strip() for m in extra.split(",") if m.strip() and m.strip() != main]
+    last = None
+    for model in models:
+        for attempt, wait in enumerate((0, 20, 60), 1):
+            if wait:
+                print(f"  Gemini ocupado. Nova tentativa em {wait} s ({model}, {attempt}/3)...")
+                time.sleep(wait)
+            try:
+                resp = client.models.generate_content(model=model, contents=prompt, config=config)
+                if model != main:
+                    print(f"  Roteiro gerado com o modelo reserva {model}.")
+                return resp
+            except errors.APIError as e:
+                last = e
+                if e.code not in (429, 500, 503):
+                    raise
+        print(f"  {model} continua indisponível; tentando o próximo modelo.")
+    raise SystemExit(f"O Gemini está sobrecarregado agora. Tente de novo mais tarde.\nÚltimo erro: {last}")
+
+
+def _word_count(data: dict) -> int:
+    return sum(len(s.get("narration", "").split()) for s in data.get("sections", []))
+
+
+def _ensure_length(client, config, channel: Channel, data: dict, rounds: int = 2) -> dict:
+    """Se o roteiro vier curto (menos de 85% da meta), pede ao Gemini para ampliar.
+    Faz no máximo `rounds` tentativas e avisa se ainda ficar curto."""
+    target = channel["target_words"]
+    minimum = int(target * 0.85)
+    for i in range(1, rounds + 1):
+        words = _word_count(data)
+        if words >= minimum:
+            return data
+        print(f"  Roteiro curto ({words} de ~{target} palavras). Pedindo para ampliar ({i}/{rounds})...")
+        lo, hi = channel["sections"]
+        prompt = f"""This documentary script is too short: {words} words of narration, but it needs about
+{target} words (at least {minimum}). Expand it while keeping the same JSON shape, tone and facts.
+- Keep {lo} to {hi} sections; you may add sections where the story has more to tell.
+- Add concrete, verifiable details (names, places, dates, numbers) and a new question or twist
+  every 60-90 seconds. Do not invent facts; mark uncertainty ("historians believe...").
+- Every section needs 2 to 4 visuals. Add any new specific facts to fact_check.
+- Return ONLY the full expanded JSON.
+
+{json.dumps(data, ensure_ascii=False)}"""
+        try:
+            resp = _generate_with_fallback(client, prompt, config)
+            bigger = json.loads(resp.text)
+        except (SystemExit, ValueError) as e:
+            print(f"  Não deu para ampliar agora: {e}")
+            break
+        if _word_count(bigger) > words:
+            data = bigger
+    words = _word_count(data)
+    if words < minimum:
+        print(f"  ATENÇÃO: o roteiro ficou com {words} palavras (meta ~{target}). "
+              "Gere de novo mais tarde ou amplie na revisão.")
+    return data
+
+
 def generate(channel: Channel, topic: str, theme: str, fmt: str, notes: str = "",
              slug: str | None = None) -> Path:
     from google import genai
     from google.genai import types
 
     client = genai.Client(api_key=env("GEMINI_API_KEY", required=True))
-    model = env("GEMINI_MODEL", "gemini-2.5-flash")
     prompt = build_prompt(channel, topic, theme, fmt, notes)
-    resp = client.models.generate_content(
-        model=model,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json", temperature=0.8
-        ),
-    )
+    config = types.GenerateContentConfig(response_mime_type="application/json", temperature=0.8)
+    resp = _generate_with_fallback(client, prompt, config)
     data = json.loads(resp.text)
+    data = _ensure_length(client, config, channel, data)
     data.update({"topic": topic, "theme": theme, "format": fmt, "status": "draft"})
     for s in data.get("sections", []):
         s["short_candidate"] = str(s.get("short_candidate", "")).lower() == "true" or s.get(

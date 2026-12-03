@@ -8,3 +8,7 @@ videos/*/clips/
 videos/*/*.mp4
 videos/*/shorts/
 music/*.mp3
+videos/*/*.wav
+videos/*/*.ass
+videos/*/*.log
+music/library/

@@ -71,6 +71,12 @@ def build(channel: Channel, data: dict, vdir: Path) -> Path:
                     out.append(f"- {r['title']} by {r['author']} ({r['license']}, {r['source']}) {r['page']}")
             out.append("")
 
+    if data.get("music"):
+        from .music import credit_lines
+        out.append("Music:")
+        out += [f"- {line}" for line in credit_lines(data["music"])]
+        out.append("")
+
     out += [f"#Brazil #BrazilHistory #{channel['name']}", "",
             "=" * 60, "TAGS", "=" * 60, ", ".join(data.get("tags", [])), "",
             "=" * 60, "LEGENDA DOS CORTES (Shorts, TikTok, Reels)", "=" * 60,

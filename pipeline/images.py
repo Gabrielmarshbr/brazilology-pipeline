@@ -1,22 +1,33 @@
 """Etapa 3: busca imagens livres para cada seção e guarda os créditos.
 
 Ordem de busca para cada imagem pedida no roteiro:
-  - source "wikimedia": Wikimedia Commons (só domínio público e Creative Commons), depois Pexels
-  - source "pexels":    Pexels, depois Wikimedia Commons
+  - source "wikimedia": Wikimedia Commons → Openverse → Pixabay
+  - source "stock":     Pixabay → Openverse → Wikimedia Commons (fotos atuais)
   - source "ai":        procura um arquivo que você gerou (videos/<slug>/images/ai/sXX_Y.png);
-                        se não houver, tenta Wikimedia e Pexels com o mesmo texto
-Se nada for encontrado, cria um cartão com as cores do canal, para o vídeo nunca travar.
+                        se não houver, segue a ordem de "wikimedia" com o mesmo texto
+Cada busca tenta primeiro o texto limpo (sem "historic photo" e afins) e depois versões mais curtas.
+Um resultado só é aceito se o título ou as tags tiverem as palavras principais da busca: sem isso,
+o Pixabay devolvia fotos aleatórias (uma onça para "floresta amazônica").
+Se nada servir, usa outra foto do tema do vídeo (ex.: "Fordlandia") e, por último, um cartão
+com as cores do canal. No fim, gera images/contact_sheet.jpg para conferir tudo de uma vez.
+Wikimedia e Openverse: só domínio público e Creative Commons que permitem uso comercial.
+Pixabay só entra se houver PIXABAY_API_KEY no .env.
 """
 from __future__ import annotations
 
 import csv
+import subprocess
 import html
 import io
+import math
 import re
+import unicodedata
 from pathlib import Path
 
+import time
+
 import requests
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 from .config import Channel, env
 
@@ -24,78 +35,347 @@ UA = {"User-Agent": "BrazilologyPipeline/0.1 (personal documentary project)"}
 OK_LICENSES = ("public domain", "pd", "cc0", "cc by", "cc-by")
 GREEN, GOLD, OFFWHITE = (15, 61, 46), (242, 194, 48), (245, 241, 232)
 
+# palavras que descrevem o tipo de imagem e só atrapalham a busca
+GENERIC = {
+    "historic", "historical", "history", "photo", "photos", "photograph", "photography", "image",
+    "picture", "vintage", "old", "style", "view", "close", "up", "closeup", "shot", "drone",
+    "modern", "scene", "detail", "landscape", "the", "of", "and", "in", "on", "a", "an", "with",
+    "at", "for", "to", "sepia", "black", "white", "colorful", "beautiful",
+}
+
 
 def _strip(text: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
 
 
-def search_wikimedia(query: str, used: set[str], limit: int = 12) -> dict | None:
+def _norm(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9 ]+", " ", text.lower())
+
+
+def keywords(query: str) -> list[str]:
+    """Palavras que importam na busca, na ordem original (sem acento e sem as genéricas)."""
+    out = []
+    for w in _norm(query).split():
+        if w in GENERIC or re.fullmatch(r"\d{2,4}s", w):  # "1930s" etc.
+            continue
+        out.append(w)
+    return out
+
+
+def variants(query: str) -> list[str]:
+    """Texto limpo e depois versões mais curtas: 'Fordlandia water tower historic' →
+    ['fordlandia water tower', 'fordlandia water']."""
+    kw = keywords(query) or _norm(query).split()
+    out = []
+    for n in (len(kw), 3, 2):
+        v = " ".join(kw[:n])
+        if v and v not in out:
+            out.append(v)
+    return out
+
+
+# lugares que contam como nome próprio mesmo escritos em minúscula na busca
+PLACES = {"amazon", "amazonia", "amazonas", "brazil", "brazilian", "brasil", "tapajos", "santarem",
+          "belterra", "fordlandia", "manaus", "pantanal", "rio", "bahia", "pernambuco", "minas"}
+
+
+def proper_nouns(query: str) -> list[str]:
+    """Palavras com inicial maiúscula na busca ('Fordlandia', 'Henry Ford') e nomes de lugares."""
+    caps = keywords(" ".join(x for x in query.split() if x[:1].isupper()))
+    return caps + [w for w in keywords(query) if w in PLACES and w not in caps]
+
+
+AI_MARKERS = ("ai generated", "ai-generated", "generated", "ai art", "digital art", "midjourney",
+              "stable diffusion", "dall-e", "dalle", "3d render", "illustration")
+
+
+# homônimos que enganam a busca (ex.: um balé chamado "Fordlandia")
+OFF_TOPIC = ("ballet", "dancer", "choreograph", "theatre performance", "stage performance")
+
+
+def relevant(text: str, query: str) -> bool:
+    """Aceita o resultado se todos os nomes próprios e pelo menos metade das palavras
+    principais aparecerem no título, na descrição ou nas tags. Recusa imagens marcadas como
+    geradas por IA: num documentário, elas passariam por foto real."""
+    low = (text or "").lower()
+    if any(m in low for m in AI_MARKERS) or any(m in low for m in OFF_TOPIC):
+        return False
+    words = [w for w in keywords(query) if len(w) > 2]
+    if not words:
+        return True
+    hay = _norm(text)
+    if any(w[:5] not in hay for w in proper_nouns(query) if len(w) > 2):
+        return False
+    hits = sum(1 for w in words if w[:5] in hay)
+    return hits >= max(1, math.ceil(len(words) / 2))
+
+
+# --- buscas: cada uma devolve candidatos {"url", ..., "text"} -------------------------------
+
+_CACHE: dict[tuple, dict] = {}
+
+
+def _get_json(url: str, params: dict) -> dict:
+    """GET com cache e até 4 tentativas: um 429 ou erro de rede não vira 'nada encontrado'."""
+    key = (url, tuple(sorted((k, str(v)) for k, v in params.items() if k != "key")))
+    if key in _CACHE:
+        return _CACHE[key]
+    for wait in (0, 3, 8, 20):
+        if wait:
+            time.sleep(wait)
+        try:
+            r = requests.get(url, params=params, headers=UA, timeout=30)
+            if r.status_code == 200:
+                _CACHE[key] = r.json()
+                return _CACHE[key]
+        except Exception:
+            pass
+    return {}
+
+
+WIKI_SIZES = (1920, 1280, 960)  # tamanhos de miniatura padrão do Wikimedia (https://w.wiki/GHai)
+
+
+def _standard_thumb(orig: str, width: int) -> str | None:
+    """URL da miniatura em tamanho padrão. O Wikimedia bloqueia por 10 min quem baixa originais
+    ou tamanhos fora do padrão; abaixo de 960 px a foto fica fraca em 1080p e é ignorada."""
+    size = next((s for s in WIKI_SIZES if width > s), None)
+    m = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons)/(\w/\w\w)/([^/?]+)", orig or "")
+    if not size or not m:
+        return None
+    base, path, name = m.groups()
+    thumb = f"{base}/thumb/{path}/{name}/{size}px-{name}"
+    if name.lower().endswith((".tif", ".tiff")):
+        thumb = f"{base}/thumb/{path}/{name}/lossy-page1-{size}px-{name}.jpg"
+    elif name.lower().endswith((".svg", ".gif")):
+        return None
+    return thumb
+
+
+def _download(url: str) -> bytes | None:
+    """Baixa a imagem devagar (o Wikimedia limita a frequência) e com novas tentativas."""
+    for attempt in range(3):
+        try:
+            if "wikimedia.org" in url:
+                time.sleep(1.5)
+            r = requests.get(url, headers=UA, timeout=300)
+            if r.status_code == 200 and len(r.content) > 5000:
+                return r.content
+            if r.status_code == 429:
+                wait = int(r.headers.get("retry-after", "10") or 10)
+                if wait > 60:
+                    print(f"  O servidor pediu {wait} s de pausa; pulando esta imagem.")
+                    return None
+                time.sleep(wait)
+                continue
+            return None
+        except Exception:
+            time.sleep(3)
+    return None
+
+
+def _wikimedia(query: str, limit: int = 15) -> list[dict]:
     params = {
         "action": "query", "format": "json", "generator": "search",
         "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6, "gsrlimit": limit,
-        "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 2400,
+        "prop": "imageinfo", "iiprop": "url|extmetadata|size",
     }
-    try:
-        r = requests.get("https://commons.wikimedia.org/w/api.php", params=params,
-                         headers=UA, timeout=30)
-        pages = (r.json().get("query") or {}).get("pages", {})
-    except Exception:
-        return None
+    pages = (_get_json("https://commons.wikimedia.org/w/api.php", params).get("query") or {}).get("pages", {})
+    out = []
     for page in sorted(pages.values(), key=lambda p: p.get("index", 99)):
         info = (page.get("imageinfo") or [{}])[0]
         meta = info.get("extmetadata", {})
         lic = _strip(meta.get("LicenseShortName", {}).get("value", "")).lower()
-        url = info.get("thumburl") or info.get("url")
-        if not url or url in used or info.get("width", 0) < 900:
+        url = _standard_thumb(info.get("url", ""), info.get("width", 0))
+        if not url:
             continue
-        if not lic.startswith(OK_LICENSES):
-            continue
-        return {
-            "url": url, "source": "Wikimedia Commons",
-            "title": page.get("title", "").replace("File:", ""),
+        if not lic.startswith(OK_LICENSES) or re.search(r"\b(nc|nd)\b", lic):
+            continue  # NC proíbe uso comercial; ND proíbe cortar/editar
+        title = page.get("title", "").replace("File:", "")
+        desc = _strip(meta.get("ImageDescription", {}).get("value", ""))[:300]
+        cats = _strip(meta.get("Categories", {}).get("value", ""))
+        out.append({
+            "url": url, "source": "Wikimedia Commons", "title": title,
             "author": _strip(meta.get("Artist", {}).get("value", "")) or "unknown",
             "license": _strip(meta.get("LicenseShortName", {}).get("value", "")),
-            "page": info.get("descriptionurl", ""),
-        }
-    return None
+            "page": info.get("descriptionurl", ""), "text": f"{title} {desc} {cats}",
+        })
+    return out
 
 
-def search_pexels(query: str, used: set[str]) -> dict | None:
-    key = env("PEXELS_API_KEY")
+def _pixabay(query: str) -> list[dict]:
+    key = env("PIXABAY_API_KEY")
     if not key:
-        return None
-    try:
-        r = requests.get("https://api.pexels.com/v1/search",
-                         params={"query": query, "orientation": "landscape", "per_page": 8},
-                         headers={"Authorization": key, **UA}, timeout=30)
-        photos = r.json().get("photos", [])
-    except Exception:
-        return None
-    for p in photos:
-        url = p["src"].get("large2x") or p["src"]["original"]
-        if url in used:
+        return []
+    hits = _get_json("https://pixabay.com/api/",
+                     {"key": key, "q": query[:100], "image_type": "photo", "orientation": "horizontal",
+                      "min_width": 1280, "safesearch": "true", "per_page": 20}).get("hits", [])
+    out = []
+    for p in hits:
+        url = p.get("largeImageURL")
+        if not url:
             continue
-        return {"url": url, "source": "Pexels", "title": p.get("alt", ""),
-                "author": p.get("photographer", ""), "license": "Pexels License",
-                "page": p.get("url", "")}
+        tags = p.get("tags", "")
+        out.append({"url": url, "source": "Pixabay", "title": tags[:120],
+                    "author": p.get("user", ""), "license": "Pixabay Content License",
+                    "page": p.get("pageURL", ""), "text": tags})
+    return out
+
+
+def _openverse(query: str) -> list[dict]:
+    results = _get_json("https://api.openverse.org/v1/images/",
+                        {"q": query, "license_type": "commercial,modification",
+                         "page_size": 20, "mature": "false"}).get("results", [])
+    out = []
+    for p in results:
+        url, w, h = p.get("url"), p.get("width") or 0, p.get("height") or 0
+        if not url or (w and w < 1000) or (w and h and w < h):  # pequena ou em pé
+            continue
+        lic, ver = p.get("license", ""), p.get("license_version") or ""
+        lic_name = {"pdm": "Public Domain Mark", "cc0": "CC0 1.0"}.get(lic, f"CC {lic.upper()} {ver}".strip())
+        tags = " ".join(t.get("name", "") for t in p.get("tags") or [])
+        out.append({"url": url, "source": f"Openverse ({p.get('source', '')})",
+                    "title": p.get("title", ""), "author": p.get("creator") or "unknown",
+                    "license": lic_name, "page": p.get("foreign_landing_url") or url,
+                    "text": f"{p.get('title', '')} {tags}"})
+    return out
+
+
+def _pixabay_video(query: str) -> list[dict]:
+    """Vídeos livres do Pixabay (mesma chave e mesma licença das fotos)."""
+    key = env("PIXABAY_API_KEY")
+    if not key:
+        return []
+    hits = _get_json("https://pixabay.com/api/videos/",
+                     {"key": key, "q": query[:100], "safesearch": "true", "per_page": 20}).get("hits", [])
+    out = []
+    for p in hits:
+        if (p.get("duration") or 0) < 5:
+            continue
+        rends = [r for r in (p.get("videos") or {}).values() if r.get("url")]
+        # a menor versão que ainda tem 1920 px de largura (4K pesa demais e não melhora o 1080p)
+        good = sorted([r for r in rends if r.get("width", 0) >= 1920], key=lambda r: r["width"])
+        best = good[0] if good else max(rends, key=lambda r: r.get("width", 0), default=None)
+        if not best or best.get("width", 0) < 1280:
+            continue
+        tags = p.get("tags", "")
+        out.append({"url": best["url"], "source": "Pixabay (video)", "title": tags[:120],
+                    "author": p.get("user", ""), "license": "Pixabay Content License",
+                    "page": p.get("pageURL", ""), "text": tags, "kind": "video", "ext": ".mp4"})
+    return out
+
+
+def _wikimedia_video(query: str) -> list[dict]:
+    """Filmes do Wikimedia Commons (muitos arquivos históricos em domínio público)."""
+    params = {"action": "query", "format": "json", "generator": "search",
+              "gsrsearch": f"{query} filetype:video", "gsrnamespace": 6, "gsrlimit": 10,
+              "prop": "imageinfo", "iiprop": "url|extmetadata|size"}
+    pages = (_get_json("https://commons.wikimedia.org/w/api.php", params).get("query") or {}).get("pages", {})
+    out = []
+    for page in sorted(pages.values(), key=lambda p: p.get("index", 99)):
+        info = (page.get("imageinfo") or [{}])[0]
+        meta = info.get("extmetadata", {})
+        lic = _strip(meta.get("LicenseShortName", {}).get("value", "")).lower()
+        url = (info.get("url") or "").split("?")[0]  # tira os parâmetros utm_ do endereço
+        if not url or not lic.startswith(OK_LICENSES) or re.search(r"\b(nc|nd)\b", lic):
+            continue
+        if (info.get("duration") or 6) < 5 or (info.get("width") or 0) < 480:
+            continue
+        title = page.get("title", "").replace("File:", "")
+        desc = _strip(meta.get("ImageDescription", {}).get("value", ""))[:300]
+        out.append({"url": url, "source": "Wikimedia Commons (video)", "title": title,
+                    "author": _strip(meta.get("Artist", {}).get("value", "")) or "unknown",
+                    "license": _strip(meta.get("LicenseShortName", {}).get("value", "")),
+                    "page": info.get("descriptionurl", ""), "text": f"{title} {desc}",
+                    "kind": "video", "ext": Path(url).suffix.lower() or ".webm"})
+    return out
+
+
+ENGINES = {"wikimedia": _wikimedia, "openverse": _openverse, "pixabay": _pixabay,
+           "pixabay_video": _pixabay_video, "wikimedia_video": _wikimedia_video}
+SEARCH_ORDER = {
+    "wikimedia": ["wikimedia", "openverse", "pixabay"],
+    "stock": ["pixabay", "openverse", "wikimedia"],
+    "pexels": ["pixabay", "openverse", "wikimedia"],  # roteiros antigos
+    # vídeo de banco (natureza, cidades, rios); se não houver, cai para foto
+    "video": ["pixabay_video", "wikimedia_video", "pixabay", "openverse", "wikimedia"],
+    # filme de arquivo histórico; se não houver, cai para foto histórica
+    "archive_video": ["wikimedia_video", "wikimedia", "openverse"],
+}
+
+
+def _key(c: dict) -> str:
+    """Identifica a mesma foto vinda de fontes diferentes (ex.: Wikimedia direto e via Openverse)."""
+    name = re.sub(r"^file\s+", "", _norm(c.get("title", "")).strip())
+    return "title:" + re.sub(r"\b(jpe?g|png|tiff?)\b", "", name).strip()
+
+
+def _taken(c: dict, used: set[str]) -> bool:
+    return c["url"] in used or (len(_key(c)) > 10 and _key(c) in used)
+
+
+def find(query: str, src: str, used: set[str]) -> tuple[dict, bytes] | None:
+    """Melhor imagem relevante, ainda não usada e que baixou de fato. Para cada versão do texto
+    (da mais completa para a mais curta), tenta as fontes na ordem do tipo pedido."""
+    for q in variants(query):
+        for name in SEARCH_ORDER.get(src, SEARCH_ORDER["wikimedia"]):
+            for c in ENGINES[name](q):
+                if _taken(c, used) or not relevant(c["text"], query):
+                    continue
+                data = _download(c["url"])
+                if data:
+                    return c, data
+                used.add(c["url"])  # não tenta de novo
     return None
 
+
+# atalhos usados nos testes
+def search_wikimedia(query, used, limit=15):
+    return next((c for c in _wikimedia(query, limit) if c["url"] not in used and relevant(c["text"], query)), None)
+
+
+def search_pixabay(query, used):
+    return next((c for c in _pixabay(query) if c["url"] not in used and relevant(c["text"], query)), None)
+
+
+def search_openverse(query, used):
+    return next((c for c in _openverse(query) if c["url"] not in used and relevant(c["text"], query)), None)
+
+
+# --- imagem final ---------------------------------------------------------------------------
 
 def fit_16x9(img: Image.Image, w: int, h: int) -> Image.Image:
-    """Corta e redimensiona para 16:9 com uma folga de 10% para o zoom."""
-    return ImageOps.fit(img.convert("RGB"), (int(w * 1.1), int(h * 1.1)), Image.LANCZOS)
+    """Deixa a imagem em 16:9 (com 10% de folga para o zoom) sem cortar o que importa.
+    - Foto larga: corte leve, centralizado.
+    - Retrato, foto quadrada ou documento: a imagem inteira fica no centro, sobre uma cópia
+      ampliada e desfocada dela mesma (como nos documentários). Assim não se perde o rosto
+      nem a cabeça de ninguém."""
+    img = ImageOps.exif_transpose(img).convert("RGB")
+    W, H = int(w * 1.1), int(h * 1.1)
+    if img.width / img.height >= 1.45:
+        # foto larga: o pouco que sobra é cortado mais embaixo que em cima (rostos ficam no alto)
+        return ImageOps.fit(img, (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+    bg = ImageOps.fit(img, (W // 4, H // 4), Image.LANCZOS).filter(ImageFilter.GaussianBlur(6))
+    bg = ImageEnhance.Brightness(bg.resize((W, H), Image.LANCZOS)).enhance(0.45)
+    fg = ImageOps.contain(img, (int(W * 0.94), int(H * 0.94)), Image.LANCZOS)
+    bg.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
+    return bg
+
+
+def _font(size: int):
+    for name in ("arialbd.ttf", "DejaVuSans-Bold.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default(size=size)
 
 
 def placeholder(text: str, w: int, h: int) -> Image.Image:
     img = Image.new("RGB", (int(w * 1.1), int(h * 1.1)), GREEN)
     d = ImageDraw.Draw(img)
-    try:
-        font = ImageFont.truetype("arialbd.ttf", 90)
-    except OSError:
-        try:
-            font = ImageFont.truetype("DejaVuSans-Bold.ttf", 90)
-        except OSError:
-            font = ImageFont.load_default(size=90)
+    font = _font(90)
     words, lines, line = text.upper().split(), [], ""
     for wd in words:
         if len(line) + len(wd) > 22:
@@ -111,51 +391,107 @@ def placeholder(text: str, w: int, h: int) -> Image.Image:
     return img
 
 
-def fetch(channel: Channel, sections: list[dict], out_dir: Path) -> list[list[Path]]:
+def topic_keyword(topic: str) -> str:
+    """'Fordlândia: Henry Ford's Lost City' → 'Fordlandia' (o assunto principal, antes dos dois-pontos)."""
+    main = (topic or "").split(":")[0]
+    return " ".join(keywords(main)[:3])
+
+
+def contact_sheet(out_dir: Path, rows: list[list[str]]) -> Path:
+    """Folha com todas as imagens em miniatura, o nome do arquivo, a fonte e a busca pedida."""
+    tw, th, pad, cols = 384, 216, 8, 4
+    lab = 54
+    n = len(rows)
+    sheet = Image.new("RGB", (cols * (tw + pad) + pad, math.ceil(n / cols) * (th + lab + pad) + pad), (20, 20, 20))
+    d = ImageDraw.Draw(sheet)
+    small = _font(15)
+    for i, (fname, source, query) in enumerate(rows):
+        x, y = pad + (i % cols) * (tw + pad), pad + (i // cols) * (th + lab + pad)
+        try:
+            sheet.paste(ImageOps.fit(Image.open(out_dir / fname).convert("RGB"), (tw, th)), (x, y))
+        except Exception:
+            pass
+        color = (255, 120, 120) if source in ("placeholder", "topic fallback") else (230, 230, 230)
+        d.text((x, y + th + 4), f"{fname}  ·  {source[:28]}", fill=color, font=small)
+        d.text((x, y + th + 24), query[:46], fill=(170, 170, 170), font=small)
+    target = out_dir / "contact_sheet.jpg"
+    sheet.save(target, quality=85)
+    return target
+
+
+def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = "") -> list[list[Path]]:
     """Baixa as imagens. Devolve, para cada seção, a lista de arquivos prontos (16:9)."""
     w, h = channel["visual"]["width"], channel["visual"]["height"]
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "ai").mkdir(exist_ok=True)
     used: set[str] = set()
-    credits, ai_prompts, result = [], [], []
+    credits, ai_prompts, result, sheet_rows = [], [], [], []
+    pool: list[dict] | None = None  # fotos do tema, usadas quando uma busca não acha nada
+    tk = topic_keyword(topic)
 
     for si, sec in enumerate(sections, 1):
         files = []
         for vi, vis in enumerate(sec.get("visuals", []), 1):
             target = out_dir / f"s{si:02d}_{vi}.jpg"
             src, query = vis.get("source", "wikimedia"), vis["query"]
-            hit, img = None, None
+            hit, img, label = None, None, ""
 
             if src == "ai":
                 mine = next((out_dir / "ai").glob(f"s{si:02d}_{vi}.*"), None)
                 if mine:
-                    img = Image.open(mine)
+                    img, label = Image.open(mine), "AI-generated"
                     credits.append([target.name, "AI-generated recreation", query, "-", "-", "-"])
                 else:
                     ai_prompts.append(f"s{si:02d}_{vi}: {query}")
 
             if img is None:
-                order = [search_pexels, search_wikimedia] if src == "pexels" else [search_wikimedia, search_pexels]
-                for fn in order:
-                    hit = fn(query, used)
-                    if hit:
-                        break
-                if hit:
+                found = find(query, src, used)
+                fallback = False
+                if found is None and tk:
+                    if pool is None:
+                        pool = _wikimedia(tk, 40) + _openverse(tk)
+                    for c in pool:
+                        if _taken(c, used) or not relevant(c["text"], tk):
+                            continue
+                        data = _download(c["url"])
+                        used.add(c["url"])
+                        if data:
+                            found, fallback = (c, data), True
+                            break
+                if found and found[0].get("kind") == "video":
+                    hit, data = found
+                    vid = out_dir / f"s{si:02d}_{vi}{hit.get('ext', '.mp4')}"
+                    vid.write_bytes(data)
+                    poster = out_dir / "_posters" / f"s{si:02d}_{vi}.jpg"
+                    poster.parent.mkdir(exist_ok=True)
+                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(vid),
+                                    "-frames:v", "1", "-vf", "scale=640:-2", str(poster)], check=False)
+                    used.update({hit["url"], _key(hit)})
+                    target.unlink(missing_ok=True)
+                    credits.append([vid.name, hit["source"], hit["title"], hit["author"],
+                                    hit["license"], hit["page"]])
+                    files.append(vid)
+                    sheet_rows.append([f"_posters/{poster.name}", "video · " + hit["source"], query])
+                    continue
+                if found:
+                    hit, data = found
                     try:
-                        data = requests.get(hit["url"], headers=UA, timeout=60).content
                         img = Image.open(io.BytesIO(data))
-                        used.add(hit["url"])
+                        img.load()
+                        used.update({hit["url"], _key(hit)})
+                        label = "topic fallback" if fallback else hit["source"]
                         credits.append([target.name, hit["source"], hit["title"], hit["author"],
                                         hit["license"], hit["page"]])
                     except Exception:
                         img = None
 
             if img is None:
-                img = placeholder(sec["heading"], w, h)
+                img, label = placeholder(sec["heading"], w, h), "placeholder"
                 credits.append([target.name, "placeholder", query, "-", "-", "-"])
 
             fit_16x9(img, w, h).save(target, quality=92)
             files.append(target)
+            sheet_rows.append([target.name, label, query])
         result.append(files)
 
     with open(out_dir / "credits.csv", "w", newline="", encoding="utf-8") as f:
@@ -168,4 +504,6 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path) -> list[list[Pa
             "(ex.: s03_2.png) e rode de novo: python run.py images <slug>\n\n" + "\n".join(ai_prompts),
             encoding="utf-8",
         )
+    sheet = contact_sheet(out_dir, sheet_rows)
+    print(f"  Confira as imagens de uma vez em: {sheet}")
     return result

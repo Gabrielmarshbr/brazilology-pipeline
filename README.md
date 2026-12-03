@@ -3,7 +3,7 @@
 Transforma um tema em um vídeo longo pronto para o YouTube e em cortes verticais para Shorts, TikTok e Reels. Tudo com ferramentas gratuitas, rodando no seu notebook com Windows.
 
 ```
-tema → roteiro (Gemini) → VOCÊ REVISA → narração (Kokoro) → imagens (Wikimedia/Pexels)
+tema → roteiro (Gemini) → VOCÊ REVISA → narração (Kokoro) → imagens (Wikimedia/Openverse/Pixabay)
      → legendas → vídeo 1080p com zoom suave → 3 cortes verticais
 ```
 
@@ -37,7 +37,7 @@ Faça na ordem. Use o **PowerShell** (menu Iniciar → digite "PowerShell").
    A instalação baixa alguns GB (a voz usa PyTorch). Na primeira narração, o modelo de voz (~330 MB) é baixado sozinho.
 7. **Chaves gratuitas**: copie `.env.example` para `.env` e preencha:
    - `GEMINI_API_KEY`: crie em [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-   - `PEXELS_API_KEY`: crie em [pexels.com/api](https://www.pexels.com/api/)
+   - `PIXABAY_API_KEY` (opcional): crie em [pixabay.com/api/docs](https://pixabay.com/api/docs/). Sem ela, as imagens vêm do Wikimedia Commons e do Openverse, que não pedem chave.
 
 Toda vez que abrir o PowerShell para usar o projeto: `cd` até a pasta e rode `.venv\Scripts\Activate.ps1`.
 
@@ -89,7 +89,7 @@ Substitua o arquivo em `videos/<slug>/images/` (mesmo nome) e rode `python run.p
 
 - **Links de afiliado (Amazon):** cadastre-se no [Amazon Associates](https://affiliate-program.amazon.com/) com os dados do canal e coloque seu ID em `AMAZON_TAG` no `.env`. O roteiro sugere 2 ou 3 produtos por vídeo, e o `publicar.txt` já monta os links com o aviso obrigatório ("As an Amazon Associate..."). Os links levam para uma busca na Amazon. Para converter mais, troque por links de produto gerados no SiteStripe da Amazon. A Amazon costuma exigir as primeiras vendas nos primeiros 180 dias para aprovar a conta de vez. Para desligar, mude `affiliates.enabled` para `false` no `channel/brazilology.yaml`.
 
-- **Música de fundo:** baixe uma faixa da Biblioteca de áudio do YouTube (YouTube Studio → Biblioteca de áudio) e coloque o `.mp3` na pasta `music/`. Sem arquivo lá, o vídeo sai só com a narração.
+- **Música de fundo (automática):** o roteiro define o clima (`music_mood`: documentary, mystery, epic, nature, brazilian ou tense) e o fluxo escolhe 2 ou 3 faixas do Kevin MacLeod (incompetech.com, licença CC BY 4.0, liberada para vídeo monetizado), junta com transições suaves e abaixa a música quando a narração fala. O crédito obrigatório já sai no `publicar.txt`. Para trocar só a música de um vídeo pronto, em 1 a 3 minutos: `python run.py music <slug> --mood mystery`. Para usar uma faixa sua, coloque o `.mp3` direto na pasta `music/`. Para desligar, mude `music.enabled` para `false` no `channel/brazilology.yaml`.
 - **Voz:** em `channel/brazilology.yaml`, troque `kokoro_voice` (am_michael, af_heart, bm_george...) ou mude `engine` para `edge`.
 - **Pronúncia:** se a voz errar um nome em português, acrescente em `channel/pronunciation.yaml`.
 - **Novo canal:** copie `channel/brazilology.yaml` para outro arquivo, mude a identidade e rode com `python run.py --channel channel/outro.yaml new "..."`.
@@ -103,4 +103,4 @@ Substitua o arquivo em `videos/<slug>/images/` (mesmo nome) e rode `python run.p
 | `Falta a variável GEMINI_API_KEY` | Crie o arquivo `.env` a partir do `.env.example`. |
 | Erro 429 do Gemini | Passou do limite gratuito por minuto ou por dia. Espere um pouco e tente de novo. |
 | Legenda com fonte diferente | Instale a fonte Montserrat (passo 5). |
-| Muitas imagens "placeholder" | Confira a `PEXELS_API_KEY` e use buscas mais simples no `script.json` (campo `query`). |
+| Muitas imagens "placeholder" | Use buscas mais simples no `script.json` (campo `query`) e, se puder, coloque a `PIXABAY_API_KEY`. |

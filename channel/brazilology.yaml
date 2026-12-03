@@ -55,7 +55,7 @@ visual:
   font: "Montserrat"      # fonte das legendas (instale no Windows)
   subtitle_color: "&H00F5F1E8"     # off-white (formato ASS: &HAABBGGRR)
   highlight_color: "&H0030C2F2"    # ouro #F2C230
-  music_volume: 0.08      # música de fundo bem baixa (opcional)
+  music_volume: 0.12      # volume da trilha (ela ainda abaixa sozinha quando a narração fala)
 
 affiliates:
   enabled: true
@@ -66,3 +66,9 @@ shorts:
   count: 3
   min_seconds: 25
   max_seconds: 58
+
+music:
+  enabled: true              # false = vídeo só com narração
+  default_mood: documentary  # usado quando o roteiro não diz o clima
+  # A trilha é escolhida sozinha (Kevin MacLeod, CC BY 4.0, crédito vai no publicar.txt).
+  # Para usar uma música sua, coloque o .mp3 direto na pasta music/.

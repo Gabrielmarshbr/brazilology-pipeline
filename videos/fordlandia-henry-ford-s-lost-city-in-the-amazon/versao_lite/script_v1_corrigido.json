@@ -1,0 +1,286 @@
+{
+  "title_options": [
+    "Henry Ford's Lost City in the Amazon",
+    "Why Henry Ford Failed in the Jungle",
+    "The Strange History of Fordlândia"
+  ],
+  "thumbnail_text": "FORD'S LOST JUNGLE CITY",
+  "description": "In 1928, Henry Ford tried to build an American company town deep in the Brazilian rainforest. It is one of history's most fascinating industrial experiments. Join us as we explore the rise and fall of Fordlândia.",
+  "tags": [
+    "Fordlandia",
+    "Henry Ford",
+    "Amazon history",
+    "Brazil history",
+    "Amazon rainforest",
+    "Ford motor company",
+    "industrial history",
+    "lost cities",
+    "Brazilology",
+    "history documentary"
+  ],
+  "sections": [
+    {
+      "heading": "The Hook",
+      "narration": "Deep in the state of Pará, on the banks of the Tapajós River, stands a town that looks like it was plucked straight out of the American Midwest. In nineteen twenty-eight, Henry Ford, the richest industrialist on Earth, began carving an American city out of the Brazilian rainforest. Imagine walking through the Amazon and finding wooden houses with screen doors, fire hydrants, a hospital, a power plant, and a tall steel water tower rising above the trees. People still live there today. But the dream Ford built it for died long ago. How did the world's greatest car maker end up pouring millions of dollars into the heart of the tropics? Was it purely business, or an attempt to build a perfect American town in the jungle? The answer involves rubber, rules, a revolt, and a tiny fungus.",
+      "visuals": [
+        {
+          "source": "stock",
+          "query": "dense Amazon rainforest aerial view"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia aerial view historic photograph"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia water tower historic"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "The Rubber Crisis",
+      "narration": "To understand why Ford built this city, we have to look at the nineteen twenties. Ford's Model T had put America on wheels, and every car needed rubber: tires, hoses, gaskets, belts. Almost all of the world's natural rubber came from the Hevea brasiliensis tree, grown on British plantations in Malaya and Ceylon. In nineteen twenty-two, Britain launched the Stevenson Plan, which limited rubber exports from its colonies and pushed prices sharply up. Ford hated depending on suppliers he could not control. His friend Harvey Firestone answered by planting rubber in Liberia. Ford looked instead to the tree's native home: the Amazon. After talks with Dionísio Bentes, the governor of Pará, Ford secured a concession of about two and a half million acres, roughly four-fifths the size of Connecticut, in a place called Boa Vista. In return, Brazil would get a share of the future profits.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Henry Ford portrait 1920s"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Tapajos River Amazon map historic"
+        },
+        {
+          "source": "stock",
+          "query": "vintage car rubber tire 1920s"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "Ocean Vessels into the Jungle",
+      "narration": "In late nineteen twenty-eight, two cargo ships owned by the Ford Motor Company, the Lake Ormoc and the Lake Farge, sailed down the Atlantic coast and up the Amazon River. Loaded to the brim, they carried prefabricated wooden houses, diesel generators, heavy steam shovels, ice-making plants, and miles of iron piping. But trouble began before they even landed. In the dry season the Tapajós ran low, and the heavy freighters struggled to reach the site, delaying the unloading. When the cargo finally arrived at Boa Vista, soon renamed Fordlândia, the work began under brutal conditions. Engineers and managers from Dearborn, Michigan, had no experience in tropical forestry. They cleared hundreds of acres of ancient trees using fire and axes, unaware that clearing the canopy exposed the fragile soil to torrential equatorial rains.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia construction historic photograph 1928"
+        },
+        {
+          "source": "stock",
+          "query": "Amazon river boat historic style"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lake Ormoc Ford ship historic"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "Engineering vs. Nature",
+      "narration": "The physical environment was merciless. Temperatures often passed ninety degrees Fahrenheit, with heavy, constant humidity. Mosquito-borne illnesses like malaria and yellow fever swept through the work camps, incapacitating hundreds of workers. The initial American managers, led by factory superintendents rather than trained botanists or tropical agronomists, made fatal design errors. They built Midwest-style wooden houses with tin roofs that trapped heat like ovens, ignoring traditional Amazonian stilt designs that allowed air circulation. Drinking water had to be treated, but proper sanitation facilities took over a year to construct. Historians note that the first two years were defined by sheer chaos, high worker turnover, and mounting financial expenditures that far exceeded original estimates.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia saw mill historic photo"
+        },
+        {
+          "source": "stock",
+          "query": "steam shovel historical construction site"
+        },
+        {
+          "source": "stock",
+          "query": "rainforest downpour tropical storm"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "Puritanical Utopia on the Tapajós",
+      "narration": "Henry Ford believed his industrial model could improve people anywhere on Earth. So he brought his moral code to the Tapajós. Alcohol, tobacco and prostitution were forbidden inside the town, even in the workers' own homes. Workers simply paddled out to riverboats moored beyond the town's limits. About five miles upstream, a small settlement grew on what locals called the Island of Innocence, with bars, nightclubs and brothels. Then there was the food. Workers raised on cassava flour, river fish and beans were served brown rice, whole-wheat bread, canned peaches and oatmeal. The day ran on a Michigan clock, nine to five, under the equatorial sun, instead of starting early and resting through the hottest hours. Pay started at about thirty-five cents a day. Ford even organized square dances and American-style social events. Many workers simply quit and went home.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia American style houses historic photograph"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia workers canteen historic"
+        },
+        {
+          "source": "stock",
+          "query": "1930s cafeteria line historic"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "The Quebra-Panelas Revolt",
+      "narration": "The boiling point came in December nineteen thirty, in the main cafeteria. Until then, food had been served at the tables. Now workers were told to stand in line and serve themselves, after a long day of heavy labor, to eat food they had never asked for. The anger exploded. Workers smashed the cafeteria, wrecked machines and time clocks, and cut the telegraph wires to the outside world. They chased the American managers, and even the town's cook, into the jungle, where some hid for days. People remember it as the Quebra-Panelas, the Breaking of the Pans. Order returned only when the Brazilian Army arrived. Ford's men took back control, but the message was clear: you cannot run a town in the Amazon like an assembly line in Detroit.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia industrial building historic"
+        },
+        {
+          "source": "stock",
+          "query": "Brazilian rainforest canopy dense trees"
+        },
+        {
+          "source": "wikimedia",
+          "query": "1930s military troop transport historic"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "The Biological Catastrophe",
+      "narration": "Even as order returned, an invisible enemy was attacking Ford's dream from within. In the wild, rubber trees grow scattered across the forest, often far apart from each other. That distance protects them, because pests and diseases struggle to jump from tree to tree. Ford's managers did the opposite. They planted rubber trees close together in neat rows, like corn in Michigan. It was a feast for South American leaf blight, a fungus that lives only on rubber trees. The spores spread from leaf to leaf across the plantation. Leaves blackened and fell, and the trees stopped growing. Caterpillars and insects attacked what was left. Experts brought in to save the plantation reached a hard conclusion: the problem was not bad luck. It was the design itself.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "rubber tree plantation rows disease"
+        },
+        {
+          "source": "stock",
+          "query": "Amazon jungle macro plants leaves"
+        },
+        {
+          "source": "stock",
+          "query": "plant fungus disease leaf close up"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "The Retreat to Belterra",
+      "narration": "Ford refused to give up. In the early nineteen thirties, his company chose a second site further down the Tapajós, at Belterra, on a flat plateau not far from the city of Santarém. By nineteen thirty-four, Belterra had become the heart of the operation, and Fordlândia was left behind. Belterra worked better. The land was flatter and easier to clear and plant. Agronomists grafted high-yielding rubber branches onto tougher roots, building trees that could better resist the blight. For a few years, the second plantation showed real promise and finally produced rubber. But the world was changing faster than the trees could grow. During World War Two, American chemists scaled up synthetic rubber made from petroleum. Suddenly, natural rubber from a distant river in the Amazon no longer mattered so much to Ford.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Belterra historic rubber plantation"
+        },
+        {
+          "source": "stock",
+          "query": "modern rubber tapping latex collection"
+        },
+        {
+          "source": "wikimedia",
+          "query": "World War 2 rubber synthetic production historic"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "The $20 Million Surrender",
+      "narration": "In nineteen forty-three, Henry Ford's son Edsel died, and the old man, by then in failing health, took back the company he could no longer really run. In nineteen forty-five, his grandson, Henry Ford the Second, became president of the Ford Motor Company. Just over six weeks later, he sold Fordlândia and Belterra back to the Brazilian government. Ford had invested about twenty million dollars in the Amazon. Brazil reportedly paid around two hundred and fifty thousand dollars, a tiny fraction of that. And here is the most surprising detail of all. Despite the money, the years and the many invitations, Henry Ford never once visited either of his towns in the Amazon.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Henry Ford II vintage portrait"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia abandoned water tower rusty"
+        },
+        {
+          "source": "stock",
+          "query": "ruins reclaimed by jungle nature"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "Fordlandia Today",
+      "narration": "So, is Fordlândia a ghost town? Not quite. Around three thousand people live there today. Local families live in the old American staff houses, many painted in bright colors. The steel water tower still stands over the tree line, rusted but unmistakable. The old hospital sits empty on the hill, and the sawmill and warehouses slowly crumble by the river. Children play on streets laid out by engineers from Michigan almost a century ago. It is a living town, where everyday life in the Amazon goes on inside the skeleton of an American factory town from the nineteen twenties.",
+      "visuals": [
+        {
+          "source": "stock",
+          "query": "Fordlandia street view modern colorful houses"
+        },
+        {
+          "source": "stock",
+          "query": "Tapajos river sunset Brazil"
+        },
+        {
+          "source": "stock",
+          "query": "abandoned industrial building rusty decay"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "Conclusion",
+      "narration": "Henry Ford tried to conquer the Amazon with the logic of the assembly line. He planned the houses, the food, the clock and even the trees. But the forest and the people who lived there had their own rules. Fordlândia is one of history's great lessons about ambition: you cannot standardize nature or people like car parts. Ford never saw his jungle city. You, though, can still visit it. If you enjoyed this story, subscribe to Brazilology for more of Brazil's hidden history, culture and nature.",
+      "visuals": [
+        {
+          "source": "stock",
+          "query": "Amazon rainforest drone shot sunset"
+        },
+        {
+          "source": "stock",
+          "query": "Brazil landscape river nature"
+        }
+      ],
+      "short_candidate": false
+    }
+  ],
+  "sources": [
+    {
+      "title": "Greg Grandin, Fordlandia: The Rise and Fall of Henry Ford's Forgotten Jungle City (Metropolitan Books, 2009)",
+      "url": ""
+    },
+    {
+      "title": "The Henry Ford museum: Dearborn in the Jungle, Why Belterra Flourished Where Fordlandia Failed",
+      "url": "https://www.thehenryford.org/explore/blog/dearborn-in-the-jungle-why-belterra-flourished-where-fordlandia-failed"
+    },
+    {
+      "title": "99% Invisible: Fordlandia",
+      "url": "https://99percentinvisible.org/episode/fordlandia/"
+    },
+    {
+      "title": "Atlas Obscura: Fordlândia",
+      "url": "https://www.atlasobscura.com/places/fordlandia"
+    },
+    {
+      "title": "Revista Pesquisa FAPESP: A pastoral American scene",
+      "url": "https://revistapesquisa.fapesp.br/en/a-pastoral-american-scene/"
+    },
+    {
+      "title": "Wikipedia: Fordlândia (overview and population)",
+      "url": "https://en.wikipedia.org/wiki/Fordl%C3%A2ndia"
+    }
+  ],
+  "affiliate_products": [
+    {
+      "name": "Fordlandia: The Rise and Fall of Henry Ford's Forgotten Jungle City by Greg Grandin",
+      "search": "Fordlandia Greg Grandin book",
+      "why": "The definitive, Pulitzer Prize-finalist history book about Henry Ford's Amazon adventure."
+    },
+    {
+      "name": "Lonely Planet Brazil (Travel Guide)",
+      "search": "Lonely Planet Brazil travel guide",
+      "why": "Useful for independent travellers looking to explore the Tapajós region and northern Brazil."
+    }
+  ],
+  "fact_check": [
+    "Ford began building Fordlândia in 1928, on the Tapajós River, in Pará (Wikipedia, The Henry Ford).",
+    "Britain's Stevenson Plan (1922) limited rubber exports and raised prices (FAPESP, History is Now).",
+    "Concession of about 2.5 million acres at Boa Vista, after talks with governor Dionísio Bentes; about 82% the size of Connecticut (Wikipedia; History is Now).",
+    "Ships Lake Ormoc and Lake Farge carried the first cargo in 1928 (Grandin's book; not confirmed online).",
+    "Alcohol, tobacco and prostitution banned; 'Island of Innocence' about 5 miles upstream (Wikipedia).",
+    "Imposed food: brown rice, whole-wheat bread, canned peaches, oatmeal (Grandin, quoted on Wikipedia).",
+    "35 cents a day and a 9-to-5 schedule (The Henry Ford blog).",
+    "Quebra-Panelas revolt, December 1930: cafeteria switched to self-service lines; telegraph wires cut; managers fled into the jungle; Brazilian Army ended it (Wikipedia, 99% Invisible).",
+    "Square dances organized by Ford's managers (Grandin's book; not confirmed on the pages opened).",
+    "Second plantation at Belterra chosen in 1931; Fordlândia left as main site by 1934 (The Henry Ford, Wikipedia).",
+    "Sold to Brazil in 1945 by Henry Ford II, about six weeks after he became president; Ford invested about $20 million (The Henry Ford, Wikipedia).",
+    "Price paid by Brazil: about $250,000 (Atlas Obscura; other sources give slightly different figures).",
+    "Henry Ford never visited Fordlândia or Belterra (Wikipedia).",
+    "About 3,000 residents today (Wikipedia, 2017 figure)."
+  ],
+  "topic": "Fordlândia: Henry Ford's Lost City in the Amazon",
+  "theme": "history",
+  "format": "The Untold Story",
+  "status": "draft"
+}
