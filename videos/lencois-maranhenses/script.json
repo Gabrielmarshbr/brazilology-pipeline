@@ -1,0 +1,590 @@
+{
+  "title_options": [
+    "Lençóis Maranhenses: The Brazilian Desert Covered in Lagoons",
+    "Why Brazil's White Desert Fills With Thousands of Lakes",
+    "Lençóis Maranhenses Explained: The Impossible Brazilian Desert"
+  ],
+  "thumbnail_text": "A DESERT OF LAKES?",
+  "music_mood": "documentary",
+  "description": "Lençóis Maranhenses (Lencois Maranhenses) is a field of white sand dunes in northern Brazil that fills with thousands of turquoise lagoons every year, and it isn't really a desert at all. In this video, we explain why rainwater stays trapped between the dunes, how the wolf fish survives the dry season buried in mud, and who lives in the oases inside the park.\n\nYou'll also see how to reach the lagoons from Barreirinhas, Atins and Santo Amaro, why UNESCO made Lençóis Maranhenses a World Heritage Site in 2024, and when the lagoons are usually at their fullest.\n\nBrazilology explains Brazil to the world: history, mysteries, culture and places. Subscribe for a new story every week.",
+  "tags": [
+    "Lencois Maranhenses",
+    "Lençóis Maranhenses",
+    "Maranhao",
+    "Brazil desert",
+    "Brazil geography",
+    "Brazil documentary",
+    "Atins",
+    "Barreirinhas",
+    "Santo Amaro",
+    "Brazil travel",
+    "Unreal Places",
+    "Brazil explained",
+    "Brazilology"
+  ],
+  "sections": [
+    {
+      "heading": "The Desert That Fills With Water",
+      "short_candidate": true,
+      "narration": "Lençóis Maranhenses is a sea of white sand dunes in northern Brazil that fills with thousands of turquoise lagoons every year. Some are as long as a football field. And when they dry out, the fish inside them don't die. They wait. Seen from a plane, the dunes look like bedsheets drying in the wind, and that's literally what the name means: the bedsheets of Maranhão. But this place shouldn't work. Sand drinks water. So how do lakes survive in the middle of it? Where do the fish come from? And who on earth lives out here? Let's start with the thing that fools almost everyone: this isn't really a desert at all.",
+      "visuals": [
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses lagoons aerial"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses dunes lagoons"
+        },
+        {
+          "source": "map",
+          "query": "Lençóis Maranhenses in Brazil",
+          "places": [
+            {
+              "name": "Barreirinhas, Maranhão, Brazil",
+              "label": "Lençóis Maranhenses"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses dunes lagoons aerial"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses aerial view"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses lagoon swimming"
+        }
+      ]
+    },
+    {
+      "heading": "A Desert That Gets Too Much Rain",
+      "short_candidate": false,
+      "narration": "Look at a photo and you'd swear it's the Sahara. Dunes up to forty meters tall, about a hundred and thirty feet, rolling in from the Atlantic. But a true desert gets less than two hundred and fifty millimeters of rain a year. Lençóis Maranhenses gets around twelve hundred, almost five times more. That's about double what falls on London in a whole year. And most of it comes in a rush, between January and June, when heavy equatorial storms roll over the coast of Maranhão. So here's the puzzle. If you pour a bucket of water on a beach, it vanishes in seconds. So why doesn't this rain just disappear into the sand? The answer is hidden right under your feet.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses dunes"
+        },
+        {
+          "source": "stat",
+          "query": "dune height",
+          "value": "40 meters",
+          "label": "tall: the highest dunes in the park"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses sand dunes"
+        },
+        {
+          "source": "stat",
+          "query": "rainfall",
+          "value": "1,200 mm",
+          "label": "of rain in a typical year, mostly January to June"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses rain clouds"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoa"
+        }
+      ]
+    },
+    {
+      "heading": "The Trap Beneath the Dunes",
+      "short_candidate": true,
+      "narration": "Under the sand there's a layer of rock that water can't get through. When the rains come, the water soaks down through the dunes, hits that floor and has nowhere to go. So it rises. It fills the low valleys between the dunes, and lagoons appear, up to a hundred meters long and three meters deep. In a good year, they can cover as much as forty-one percent of the park. And because the sand is almost pure white quartz, the water glows in blue and green, like a swimming pool nobody built. Now picture the other half of the year. The rain stops, the sun and the wind take over, and a lagoon can lose up to a meter of depth every month. Which raises a strange question.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoon"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses blue lagoon"
+        },
+        {
+          "source": "stat",
+          "query": "lagoon coverage",
+          "value": "41%",
+          "label": "of the park can be covered by lagoons"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lagoa Azul Lencois Maranhenses"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lagoa Bonita Lencois Maranhenses"
+        },
+        {
+          "source": "stat",
+          "query": "evaporation",
+          "value": "1 meter",
+          "label": "of depth a lagoon can lose each month in the dry season"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses dry season dunes"
+        }
+      ]
+    },
+    {
+      "heading": "The Fish That Wait for the Rain",
+      "short_candidate": true,
+      "narration": "When the lagoons come back, so do the fish. In water that, a few months earlier, was dry sand. Part of the answer is that many lagoons connect to each other, and to the rivers that run through the area, so fish can swim in when the water is high. But one fish has a much stranger trick. It's the traíra, the wolf fish, a tough predator with a mouth full of sharp teeth. As its lagoon shrinks, it burrows down into the wet mud and goes dormant, waiting out the dry season underground. When the rain returns and the lagoon refills, it wakes up and swims off as if nothing happened. But the traíra isn't the only one that has learned to live with the sand.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoon water"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Hoplias malabaricus"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Traira fish"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses lagoon water clear"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Rio Preguiças"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoons dunes"
+        }
+      ]
+    },
+    {
+      "heading": "Who Else Lives in the Dunes",
+      "short_candidate": false,
+      "narration": "And the wolf fish has company. Around the edges of the dunes, where the rivers meet the sea, there are mangroves and coastal scrub, and that's where the park gets crowded. Researchers have counted more than a hundred bird species here, at least forty-two kinds of reptiles and over a hundred and thirty plants. Four of the park's residents are endangered: the scarlet ibis, a bird so red it looks painted; the neotropical otter; a small wild cat called the oncilla; and the West Indian manatee, grazing in the estuaries. There's even a freshwater turtle, the pininga, found almost nowhere else on earth. Not bad for a place that looks empty from the air.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses mangrove"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Eudocimus ruber"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lontra longicaudis"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Leopardus tigrinus"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Trichechus manatus"
+        },
+        {
+          "source": "stat",
+          "query": "biodiversity",
+          "value": "112",
+          "label": "bird species recorded in the park"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Trachemys adiutrix"
+        }
+      ]
+    },
+    {
+      "heading": "The Oases Inside the Dunes",
+      "short_candidate": false,
+      "narration": "People have too. Deep inside the park there are two green islands in the sand, Queimada dos Britos and Baixa Grande. They're oases, patches of trees and scrub surrounded by dunes in every direction. Families lived here long before June second, nineteen eighty-one, when Brazil turned the area into a national park. Life follows the water. In the rainy months, the lagoons bring fish. In the dry months, people get by with small gardens and animals like goats, and the trip to the nearest town means a long walk across the sand. It's a quiet, isolated way of life. But the ground around these families has a habit of moving.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Queimada dos Britos"
+        },
+        {
+          "source": "timeline",
+          "query": "park history",
+          "events": [
+            {
+              "year": "1981",
+              "label": "Brazil creates the national park"
+            },
+            {
+              "year": "2024",
+              "label": "UNESCO World Heritage Site"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses oasis"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Baixa Grande Lencois Maranhenses"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses house dunes"
+        }
+      ]
+    },
+    {
+      "heading": "Dunes That Walk Inland",
+      "short_candidate": false,
+      "narration": "Quick pause. If you're enjoying this, subscribe to Brazilology. We explain Brazil's strangest places and stories every week. Now, here's something most visitors never ask: where does all this sand come from? Not just from the beach. Rivers like the Parnaíba and the Preguiças carry sand down from the interior of the continent to the coast. Then strong winds off the Atlantic take over and push it back inland, in some places tens of kilometers from the sea. Grain by grain, the dunes creep forward. Old lagoons get buried, new valleys open up, and trees at the edge of the oases can slowly disappear under the sand. Geologists date these dunes to the late Quaternary, the most recent slice of Earth's history. And that same Preguiças River is how most people get here.",
+      "visuals": [
+        {
+          "source": "video",
+          "query": "sand blowing dune wind"
+        },
+        {
+          "source": "map",
+          "query": "rivers that bring the sand",
+          "places": [
+            {
+              "name": "Parnaíba, Piauí, Brazil",
+              "label": "Parnaíba River"
+            },
+            "Barreirinhas, Maranhão, Brazil"
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Rio Preguiças"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses sand ripples"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses dunes vegetation"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Rio Preguiças Barreirinhas"
+        }
+      ]
+    },
+    {
+      "heading": "The River Road to the Lagoons",
+      "short_candidate": true,
+      "narration": "The usual gateway is Barreirinhas, a river town about two hundred and sixty kilometers by road from São Luís, the state capital. From there, boats run down the Preguiças toward the ocean: a speedboat takes about an hour and a half, a regular boat around four. You pass Caburé, a thin strip of sand with the calm river on one side and the Atlantic on the other. At the end of the river sits Atins, a fishing village where the streets are just sand and kitesurfers arrive with the wind. On the western side, the small town of Santo Amaro opens the way to some of the emptiest dunes of all. You may have seen this place without knowing it: in Avengers: Infinity War and Endgame, these dunes became the alien planet Vormir. Visitors have exploded since. Brazil's park agency counted around four hundred thousand in twenty twenty-three. And in twenty twenty-four, the dunes got the world's highest honor.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Barreirinhas Maranhão"
+        },
+        {
+          "source": "map",
+          "query": "São Luís to Barreirinhas",
+          "places": [
+            "São Luís, Maranhão, Brazil",
+            "Barreirinhas, Maranhão, Brazil"
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Rio Preguiças barco"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Caburé Maranhão"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Atins Maranhão"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Santo Amaro do Maranhão"
+        },
+        {
+          "source": "stat",
+          "query": "visitors",
+          "value": "~400,000",
+          "label": "visitors in 2023, by the park agency's count"
+        }
+      ]
+    },
+    {
+      "heading": "A World Heritage Site",
+      "short_candidate": false,
+      "narration": "In July twenty twenty-four, UNESCO added Lençóis Maranhenses to its World Heritage list. It was recognized as a natural site for two reasons: its exceptional beauty, and the natural process that creates it, that yearly cycle of sand, rain and lagoons you just saw. It's a big deal for Brazil. But fame comes with pressure. More visitors means more trucks, more boats and more people walking on the dunes. The whole system depends on that delicate balance between the rain, the sand and the rock underneath. Protecting it means protecting the cycle. And if you want to see that cycle at its best, timing is everything.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses panorama"
+        },
+        {
+          "source": "stat",
+          "query": "area",
+          "value": "155,000 hectares",
+          "label": "protected inside the national park"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses dunes aerial"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses 4x4"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoa dunas"
+        }
+      ]
+    },
+    {
+      "heading": "When the Lagoons Are Full",
+      "short_candidate": true,
+      "narration": "Come too early in the year, in February or March, and you'll catch the storms, with lagoons still filling up. Come too late, around December, and many of them have already dried out, leaving rippled sand. The sweet spot is usually the middle of the year, from around June to September. The rains have stopped, the skies clear up, and the lagoons are close to their fullest. The water is warm, usually somewhere between twenty-seven and thirty-two degrees Celsius, the sand is cool enough to walk on early in the morning, and at sunset the dunes turn gold and pink. It's the moment the bedsheets of Maranhão look exactly like their name.",
+      "visuals": [
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses lagoon"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses sunset"
+        },
+        {
+          "source": "timeline",
+          "query": "the yearly cycle",
+          "events": [
+            {
+              "year": "Jan-Jun",
+              "label": "Rainy season fills the lagoons"
+            },
+            {
+              "year": "Jun-Sep",
+              "label": "Lagoons at their fullest"
+            },
+            {
+              "year": "Oct-Dec",
+              "label": "Lagoons shrink and dry"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoon people swimming"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses sunset dunes"
+        }
+      ]
+    },
+    {
+      "heading": "A Landscape Reborn Every Year",
+      "short_candidate": false,
+      "narration": "So that's the secret of Lençóis Maranhenses. It isn't a desert. It's a place that dies and comes back every year. The rain fills it, the rock holds the water, the wind reshapes the dunes, and the fish and the families have learned to live with the cycle. Next time you see a photo of those blue lagoons and think it must be edited, now you know: it's real, and it's temporary. And if this landscape surprised you, wait until you see the Pantanal, the largest tropical wetland on the planet, where the water rules everything. That story is coming soon on Brazilology.",
+      "visuals": [
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses aerial"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses lagoons sky"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lencois Maranhenses dunes water"
+        },
+        {
+          "source": "map",
+          "query": "Lençóis Maranhenses to the Pantanal",
+          "places": [
+            {
+              "name": "Barreirinhas, Maranhão, Brazil",
+              "label": "Lençóis Maranhenses"
+            },
+            {
+              "name": "Poconé, Mato Grosso, Brazil",
+              "label": "The Pantanal"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Pantanal Mato Grosso"
+        }
+      ]
+    }
+  ],
+  "archive_searches": [],
+  "sources": [
+    {
+      "title": "Wikipedia: Lençóis Maranhenses National Park",
+      "url": "https://en.wikipedia.org/wiki/Len%C3%A7%C3%B3is_Maranhenses_National_Park"
+    },
+    {
+      "title": "Wikipédia: Parque Nacional dos Lençóis Maranhenses",
+      "url": "https://pt.wikipedia.org/wiki/Parque_Nacional_dos_Len%C3%A7%C3%B3is_Maranhenses"
+    },
+    {
+      "title": "UNESCO World Heritage Centre: Lençóis Maranhenses National Park",
+      "url": "https://whc.unesco.org/en/list/1611"
+    },
+    {
+      "title": "ICMBio: Parque Nacional dos Lençóis Maranhenses"
+    }
+  ],
+  "affiliate_products": [
+    {
+      "name": "Lonely Planet Brazil Travel Guide",
+      "search": "Lonely Planet Brazil guide book",
+      "why": "Helps viewers plan logistics and travel routes for visiting Maranhão and Lençóis Maranhenses."
+    },
+    {
+      "name": "Dry Bag Waterproof Backpack 20L",
+      "search": "waterproof dry bag backpack travel",
+      "why": "Essential gear for keeping cameras and electronics dry while trekking between wet lagoons and river speedboats."
+    }
+  ],
+  "fact_check": [
+    "Área: 155.000 ha pelo decreto de 1981 (a Wikipédia em português cita 156.584 ha em outra medição).",
+    "Chuva: ~1.200 mm/ano e chuvas de janeiro a junho (Wikipedia EN); a versão PT diz ~1.600 mm e chuvas de janeiro a julho. Usamos 1.200 mm.",
+    "Dunas de até 40 m (Wikipedia EN).",
+    "Lagoas de até 100 m de comprimento e 3 m de profundidade, cobrindo até 41% do parque; perdem até 1 m por mês na seca (Wikipedia EN).",
+    "Rocha impermeável sob a areia segura a água (Wikipedia EN).",
+    "Traíra (Hoplias malabaricus) se enterra na lama úmida e fica dormente na seca; lagoas se ligam entre si e aos rios (Wikipedia EN e PT).",
+    "Oásis Queimada dos Britos (1.100 ha) e Baixa Grande (850 ha) dentro do parque (Wikipedia EN). Modo de vida (pesca, roças, criação de bois e cabras): CONFIRMADO em cartilha do ICMBio (termo de compromisso com Baixa Grande e Queimada dos Britos).",
+    "Parque criado em 2 de junho de 1981, Decreto 86.060.",
+    "UNESCO: Patrimônio Mundial em julho de 2024 (46ª sessão), critérios vii e viii (beleza natural e processo natural).",
+    "Melhor época junho a setembro e lagoas baixas/secas por volta de dezembro: CONFIRMADO em guias de turismo que citam o guia do visitante do ICMBio (cheias jun-ago, esvaziando set-out, baixas ou secas nov-jan).",
+    "'Dezenas de milhares de visitantes por ano': Wikipedia EN diz até 60 mil; a PT diz mais de 100 mil.",
+    "Removidos do roteiro gerado: citação da UNESCO (não confirmada), dunas andando 10 m/ano (sem fonte), água a 27 °C como média (sem fonte; usamos a faixa da Wikipedia), menção a um vídeo do Jalapão (não existe).",
+    "Areia trazida do interior pelos rios Parnaíba e Preguiças e empurrada de volta pelo vento; dunas do fim do Quaternário (Wikipedia EN).",
+    "Fauna: 112 espécies de aves, 42+ de répteis, 133 de plantas; ameaçadas: guará, lontra-neotropical, gato-do-mato-pequeno, peixe-boi-marinho (Wikipedia EN); tartaruga pininga, Trachemys adiutrix (Wikipedia PT).",
+    "Vormir em Vingadores: Guerra Infinita e Ultimato (Wikipedia EN e PT).",
+    "Barreirinhas a ~260-272 km de São Luís; lancha ~1h30 e barco comum ~4 h pelo Preguiças (Wikipedia PT).",
+    "~408 mil turistas em 2023, segundo o ICMBio (citado na Wikipedia PT).",
+    "Água das lagoas entre 27,5 e 32 °C (Wikipedia EN)."
+  ],
+  "topic": "Lençóis Maranhenses: The Desert That Fills With Lagoons",
+  "theme": "places",
+  "format": "Unreal Places",
+  "status": "rendered",
+  "durations": [
+    38.05,
+    43.625,
+    43.0,
+    41.65,
+    43.725,
+    43.45,
+    49.825,
+    57.825,
+    42.05,
+    42.275,
+    39.425
+  ],
+  "image_files": [
+    [
+      "s01_1.mp4",
+      "s01_2.jpg",
+      "s01_3.gfx.json",
+      "s01_4.jpg",
+      "s01_5.jpg",
+      "s01_6.jpg"
+    ],
+    [
+      "s02_1.jpg",
+      "s02_2.gfx.json",
+      "s02_3.jpg",
+      "s02_4.gfx.json",
+      "s02_5.jpg",
+      "s02_6.jpg"
+    ],
+    [
+      "s03_1.jpg",
+      "s03_2.jpg",
+      "s03_3.gfx.json",
+      "s03_4.jpg",
+      "s03_5.jpg",
+      "s03_6.gfx.json",
+      "s03_7.jpg"
+    ],
+    [
+      "s04_1.jpg",
+      "s04_2.jpg",
+      "s04_3.jpg",
+      "s04_4.jpg",
+      "s04_5.jpg",
+      "s04_6.jpg"
+    ],
+    [
+      "s05_1.jpg",
+      "s05_2.jpg",
+      "s05_3.jpg",
+      "s05_4.jpg",
+      "s05_5.jpg",
+      "s05_6.gfx.json",
+      "s05_7.jpg"
+    ],
+    [
+      "s06_1.jpg",
+      "s06_2.gfx.json",
+      "s06_3.jpg",
+      "s06_4.jpg",
+      "s06_5.jpg"
+    ],
+    [
+      "s07_1.mp4",
+      "s07_2.gfx.json",
+      "s07_3.jpg",
+      "s07_4.jpg",
+      "s07_5.jpg",
+      "s07_6.jpg"
+    ],
+    [
+      "s08_1.jpg",
+      "s08_2.gfx.json",
+      "s08_3.jpg",
+      "s08_4.jpg",
+      "s08_5.jpg",
+      "s08_6.jpg",
+      "s08_7.gfx.json"
+    ],
+    [
+      "s09_1.jpg",
+      "s09_2.gfx.json",
+      "s09_3.jpg",
+      "s09_4.jpg",
+      "s09_5.jpg"
+    ],
+    [
+      "s10_1.jpg",
+      "s10_2.jpg",
+      "s10_3.gfx.json",
+      "s10_4.jpg",
+      "s10_5.jpg"
+    ],
+    [
+      "s11_1.jpg",
+      "s11_2.jpg",
+      "s11_3.jpg",
+      "s11_4.gfx.json",
+      "s11_5.jpg"
+    ]
+  ],
+  "music": [
+    "Thinking Music",
+    "Investigations",
+    "Floating Cities"
+  ]
+}

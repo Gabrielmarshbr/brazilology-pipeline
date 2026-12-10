@@ -16,3 +16,4 @@ cache/
 videos/**/*.mp4
 videos/*/images*/
 videos/*/versao_*/images/
+videos/**/thumbnails/_cand/

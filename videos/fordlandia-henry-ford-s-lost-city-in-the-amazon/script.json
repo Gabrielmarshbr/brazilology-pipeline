@@ -29,16 +29,34 @@
       "narration": "In nineteen twenty-eight, Henry Ford, the richest car maker in the world, built an American town in the middle of the Amazon rainforest. He called it Fordlândia. It had wooden houses with screen doors, fire hydrants, a hospital, and a steel water tower rising over the jungle. Ford spent around twenty million dollars on it. And yet, he never set foot there. Not once. Within a few years, his workers had rioted, his trees were dying, and his dream town was falling apart. Today, you can still walk its streets. So what went wrong? To answer that, we have to start with something that's under your car right now: rubber.",
       "visuals": [
         {
-          "source": "stock",
-          "query": "Amazon rainforest aerial"
+          "source": "wikimedia",
+          "query": "Henry Ford portrait"
         },
         {
-          "source": "wikimedia",
-          "query": "Fordlandia aerial"
+          "source": "map",
+          "query": "Dearborn Michigan to Fordlandia Para",
+          "places": [
+            "Dearborn, Michigan, USA",
+            "Fordlandia, Para, Brazil"
+          ]
         },
         {
           "source": "wikimedia",
           "query": "Fordlandia water tower"
+        },
+        {
+          "source": "stat",
+          "query": "Fordlandia investment cost",
+          "value": "$20 million",
+          "label": "Spent by Henry Ford on Fordlândia project"
+        },
+        {
+          "source": "video",
+          "query": "Fordlandia aerial ruins"
+        },
+        {
+          "source": "stock",
+          "query": "Car tire tread close up"
         }
       ],
       "short_candidate": true
@@ -48,16 +66,40 @@
       "narration": "Here's the thing. In the nineteen twenties, Ford's Model T had put America on wheels, and every one of those cars needed rubber. Almost all of the world's natural rubber came from one tree, Hevea brasiliensis, and most of it now grew on British plantations in Asia. In nineteen twenty-two, Britain launched the Stevenson Plan, limiting rubber exports from its colonies, and prices shot up. Ford hated depending on anyone. So he looked to the rubber tree's original home: the Amazon. But where exactly? And who would help him get the land?",
       "visuals": [
         {
-          "source": "wikimedia",
-          "query": "Henry Ford portrait"
-        },
-        {
-          "source": "wikimedia",
-          "query": "Ford Model T"
+          "source": "archive_video",
+          "query": "Ford Model T assembly line"
         },
         {
           "source": "wikimedia",
           "query": "Hevea brasiliensis"
+        },
+        {
+          "source": "timeline",
+          "query": "Stevenson Plan rubber restriction",
+          "events": [
+            {
+              "year": "1922",
+              "label": "Britain launches Stevenson Plan"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Henry Ford portrait"
+        },
+        {
+          "source": "map",
+          "query": "British Malaya to the Amazon",
+          "places": [
+            {
+              "name": "Kuala Lumpur, Malaysia",
+              "label": "British Malaya"
+            },
+            {
+              "name": "Santarém, Pará, Brazil",
+              "label": "The Amazon"
+            }
+          ]
         }
       ],
       "short_candidate": false
@@ -67,16 +109,43 @@
       "narration": "In Brazil, he was welcomed almost like a prophet. A São Paulo industrialist called him the Moses of the twentieth century. Monteiro Lobato, one of Brazil's most beloved writers, who translated Ford's autobiography into Portuguese, called him the Jesus Christ of industry. After talks with the governor of Pará, Dionísio Bentes, Ford got about two and a half million acres on the Tapajós River, roughly four-fifths the size of Connecticut. And here's a detail most people outside Brazil never hear. According to the Brazilian science magazine Pesquisa FAPESP, one of the men who made a tidy profit from the land deal was Jorge Dumont Villares, a nephew of Alberto Santos-Dumont, the man many of us here still call the true father of aviation. On paper, it all looked perfect. In practice, the problems started before the first house went up.",
       "visuals": [
         {
+          "source": "quote",
+          "query": "Moses of twentieth century quote",
+          "text": "The Moses of the twentieth century.",
+          "by": "A São Paulo industrialist, on Henry Ford"
+        },
+        {
           "source": "wikimedia",
           "query": "Familia de Monteiro Lobato"
+        },
+        {
+          "source": "stat",
+          "query": "Fordlandia land grant size",
+          "value": "2.5 million acres",
+          "label": "Land acquired on the Tapajós River"
         },
         {
           "source": "wikimedia",
           "query": "Henry Ford"
         },
         {
+          "source": "map",
+          "query": "Tapajos River Para Brazil",
+          "places": [
+            "Tapajos River, Para, Brazil"
+          ]
+        },
+        {
           "source": "wikimedia",
           "query": "Santos-Dumont"
+        },
+        {
+          "source": "archive_video",
+          "query": "Amazon riverboat 1930"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Dionísio Bentes"
         }
       ],
       "short_candidate": false
@@ -86,16 +155,28 @@
       "narration": "Soon, two Ford cargo ships, the Lake Ormoc and the Lake Farge, sailed up the Amazon. They were packed with prefabricated houses, generators, steam shovels, an ice-making plant and miles of pipe. Basically, a small Michigan town in boxes. But the Amazon runs on its own calendar. In the dry season, the Tapajós runs low, and the heavy ships struggled to reach the site. Unloading dragged on. When everything finally arrived at Boa Vista, soon renamed Fordlândia, the men in charge faced a problem nobody in Dearborn had planned for. They were factory managers, not tropical farmers. They cleared the forest with axes and fire, without realizing how fast heavy rain can wash away bare Amazon soil.",
       "visuals": [
         {
-          "source": "wikimedia",
-          "query": "Fordlandia Ford Motor Company"
+          "source": "archive_video",
+          "query": "Ford steamship 1920s"
         },
         {
-          "source": "wikimedia",
-          "query": "Tapajos river"
+          "source": "archive_video",
+          "query": "Ford ship unloading machinery, steam shovel, generators at Fordlandia 1928"
         },
         {
           "source": "wikimedia",
           "query": "Fordlandia port"
+        },
+        {
+          "source": "archive_video",
+          "query": "Ford Brazil managers river"
+        },
+        {
+          "source": "archive_video",
+          "query": "Clearing jungle trees axes"
+        },
+        {
+          "source": "stock",
+          "query": "Deforested Amazon soil heavy rain erosion"
         }
       ],
       "short_candidate": false
@@ -105,16 +186,30 @@
       "narration": "Picture working here. Temperatures often passed ninety degrees Fahrenheit, with humidity that never let up. Malaria and yellow fever spread through the work camps, and hundreds of workers fell sick. The managers built Midwest-style houses with metal roofs that turned into ovens in the afternoon sun. Local builders knew better. For generations, they had raised houses off the ground and let the air flow through. Ford's men ignored all that. Clean water and proper sanitation took more than a year to sort out. Workers came and went constantly, and the costs kept climbing. Still, Ford believed the real problem wasn't the jungle. It was the people. And he had a plan to fix them.",
       "visuals": [
         {
-          "source": "wikimedia",
-          "query": "Fordlandia sawmill"
+          "source": "stat",
+          "query": "Fordlandia daily high temperature",
+          "value": "90°F+",
+          "label": "Daily equatorial heat faced by workers"
+        },
+        {
+          "source": "archive_video",
+          "query": "Tropical hospital patient 1930s"
         },
         {
           "source": "wikimedia",
           "query": "Fordlandia houses"
         },
         {
-          "source": "stock",
-          "query": "tropical rainforest rain"
+          "source": "video",
+          "query": "Amazon wooden stilt house"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia sawmill"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Henry Ford"
         }
       ],
       "short_candidate": false
@@ -124,35 +219,91 @@
       "narration": "Ford didn't just want rubber. He wanted model citizens. So he brought his own moral code to the Amazon. Alcohol, tobacco and prostitution were banned inside the town, even inside workers' homes. So what did the workers do? They paddled out to riverboats anchored just beyond the town limits. About five miles upstream, a small settlement popped up on what locals called the Ilha dos Inocentes, the Island of the Innocent, full of bars and brothels. Not exactly innocent. Then came the food. These men were raised on feijão and farinha, beans and manioc flour, the heart of almost every meal in the Amazon. For a Brazilian, giving up your beans is no small sacrifice. In Ford's cafeteria, they got oatmeal for breakfast, brown rice, whole-wheat bread and canned peaches. The workday ran on a Michigan clock, nine to five, right through the hottest hours, and everyone punched a time clock they quickly came to hate. Pay started at about thirty-five cents a day. Many workers simply packed up and left. The ones who stayed were running out of patience.",
       "visuals": [
         {
+          "source": "archive_video",
+          "query": "Workers punching time clock"
+        },
+        {
+          "source": "map",
+          "query": "Fordlandia to Ilha dos Inocentes",
+          "places": [
+            "Fordlandia, Para, Brazil",
+            "Ilha dos Inocentes, Para, Brazil"
+          ]
+        },
+        {
+          "source": "archive_video",
+          "query": "Amazon riverboat 1930"
+        },
+        {
           "source": "stock",
-          "query": "Amazon river houseboats"
+          "query": "Brazilian feijao black beans meal"
+        },
+        {
+          "source": "archive_video",
+          "query": "workers eating dining hall Brazil"
         },
         {
           "source": "wikimedia",
           "query": "Time clock 1909"
         },
         {
-          "source": "stock",
-          "query": "oatmeal breakfast"
+          "source": "stat",
+          "query": "Fordlandia daily worker wage",
+          "value": "35 cents",
+          "label": "Starting daily wage for Fordlandia labor"
+        },
+        {
+          "source": "archive_video",
+          "query": "Rubber tappers jungle 1930"
+        },
+        {
+          "source": "archive_video",
+          "query": "Ford Brazil plantation workers"
         }
       ],
       "short_candidate": false
     },
     {
       "heading": "The Day the Workers Broke the Pans",
-      "narration": "In December nineteen thirty, it all blew up, in the cafeteria. Until then, meals had been served at the tables. Now, the workers were told to line up and serve themselves. After a long day of hard labor. For food they never wanted in the first place. A cry spread through the room: Não somos cachorros! We are not dogs! Workers smashed the cafeteria, wrecked machines and the hated time clocks, and cut the telegraph wires. Some American managers ran into the jungle, along with the town's cook. Others spent the night on a boat in the middle of the river. It became known as the Quebra-Panelas, the Breaking of the Pans. Order returned only when Brazilian forces arrived. And the workers? They got their beans back. Ford got his town back too. But the riot proved something: you can't run a town in the Amazon like a factory in Detroit. And the worst was still to come.",
+      "narration": "In December nineteen thirty, it all blew up, in the cafeteria. Until then, meals had been served at the tables. Now, the workers were told to line up and serve themselves. After a long day of hard labor. For food they never wanted in the first place. That was the last straw. Workers smashed the cafeteria, wrecked machines and the hated time clocks, and cut the telegraph wires. Some American managers ran into the jungle, along with the town's cook. Others spent the night on a boat in the middle of the river. It became known as the Quebra-Panelas, the Breaking of the Pans. Order returned only when Brazilian forces arrived. And the workers? They got their beans back. Ford got his town back too. But the riot proved something: you can't run a town in the Amazon like a factory in Detroit. And the worst was still to come.",
       "visuals": [
         {
-          "source": "stock",
-          "query": "rubber plantation"
+          "source": "timeline",
+          "query": "Quebra Panelas cafeteria riot date",
+          "events": [
+            {
+              "year": "Dec 1930",
+              "label": "The Quebra-Panelas riot"
+            }
+          ]
+        },
+        {
+          "source": "archive_video",
+          "query": "Fordlandia workers crowd"
         },
         {
           "source": "wikimedia",
-          "query": "Fordlandia ruins"
+          "query": "Fordlandia time clock riot 1930"
+        },
+        {
+          "source": "archive_video",
+          "query": "dense jungle Tapajos 1930"
+        },
+        {
+          "source": "archive_video",
+          "query": "Amazon riverboat floating water"
         },
         {
           "source": "wikimedia",
           "query": "Brazilian Army 1930"
+        },
+        {
+          "source": "stock",
+          "query": "Brazilian black beans cooked pot"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Fordlandia ruins"
         }
       ],
       "short_candidate": true
@@ -162,6 +313,14 @@
       "narration": "Quick pause. If you're enjoying this story, subscribe to Brazilology. We bring you Brazil's untold stories every week. Now, back to the Amazon. While Ford was fighting his workers, a much smaller enemy was winning. In the wild, rubber trees grow scattered across the forest, often far apart. That's no accident. The distance protects them, because diseases struggle to jump from tree to tree. Ford's managers did the exact opposite. They planted rubber trees close together, in neat rows, like corn in Michigan. For South American leaf blight, a fungus that attacks rubber trees, it was an all-you-can-eat buffet. The spores spread from leaf to leaf, row after row. Leaves blackened and fell. Trees stopped growing. Insects finished off what was left. It took until nineteen thirty-three for the company to bring in a real plant expert, James Weir. His verdict was painful. This wasn't bad luck. It was the design itself. And his advice changed everything: leave Fordlândia behind.",
       "visuals": [
         {
+          "source": "video",
+          "query": "Amazon rainforest canopy aerial"
+        },
+        {
+          "source": "video",
+          "query": "Rubber tapping latex tree"
+        },
+        {
           "source": "wikimedia",
           "query": "rubber plantation"
         },
@@ -170,8 +329,26 @@
           "query": "Pseudocercospora ulei"
         },
         {
-          "source": "stock",
-          "query": "rubber tree leaves"
+          "source": "timeline",
+          "query": "James Weir plant expert arrival",
+          "events": [
+            {
+              "year": "1933",
+              "label": "Botanist James Weir inspects plantation"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Hevea brasiliensis leaf blight"
+        },
+        {
+          "source": "archive_video",
+          "query": "rubber trees rows plantation Brazil"
+        },
+        {
+          "source": "archive_video",
+          "query": "rubber trees plantation Ford"
         }
       ],
       "short_candidate": false
@@ -181,16 +358,46 @@
       "narration": "The new site was Belterra, further down the Tapajós, on a flat plateau near the city of Santarém. Ford's team had started on it in the early nineteen thirties, and by nineteen thirty-four, it was the heart of the operation. This time, things went better. The land was flatter and easier to plant. Agronomists grafted high-yielding rubber branches onto tougher roots, to build trees that could resist the blight. For a few years, it actually worked. Belterra produced real rubber. In nineteen forty, President Getúlio Vargas himself visited and praised it as an example for Brazil to follow. But just as Ford was finally getting it right, the world changed. During World War Two, American chemists scaled up synthetic rubber, made from petroleum. Suddenly, rubber from a distant river in the Amazon didn't matter nearly as much. And back in Detroit, the Ford family was about to change too.",
       "visuals": [
         {
+          "source": "map",
+          "query": "Fordlandia to Belterra Para",
+          "places": [
+            "Fordlandia, Para, Brazil",
+            "Belterra, Para, Brazil"
+          ]
+        },
+        {
           "source": "wikimedia",
           "query": "Belterra Para"
         },
         {
-          "source": "stock",
-          "query": "rubber tapping latex"
+          "source": "timeline",
+          "query": "Vargas visit to Belterra",
+          "events": [
+            {
+              "year": "1934",
+              "label": "Belterra plantation established"
+            },
+            {
+              "year": "1940",
+              "label": "President Getúlio Vargas visits Belterra"
+            }
+          ]
+        },
+        {
+          "source": "archive_video",
+          "query": "Belterra Ford rubber plantation 1940s, young rubber trees and workers"
         },
         {
           "source": "wikimedia",
           "query": "Getulio Vargas"
+        },
+        {
+          "source": "archive_video",
+          "query": "Synthetic rubber chemical plant 1940s"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Henry Ford et son fils Edsel"
         }
       ],
       "short_candidate": false
@@ -201,11 +408,31 @@
       "visuals": [
         {
           "source": "wikimedia",
-          "query": "Henry Ford II"
+          "query": "Henry Ford et son fils Edsel"
+        },
+        {
+          "source": "timeline",
+          "query": "Fordlandia sale timeline",
+          "events": [
+            {
+              "year": "1943",
+              "label": "Edsel Ford dies"
+            },
+            {
+              "year": "1945",
+              "label": "Henry Ford II sells Fordlandia to Brazil"
+            }
+          ]
         },
         {
           "source": "wikimedia",
-          "query": "Henry Ford et son fils Edsel"
+          "query": "Henry Ford II"
+        },
+        {
+          "source": "stat",
+          "query": "Fordlandia resale price to Brazil",
+          "value": "<$500,000",
+          "label": "Price paid by Brazil to repurchase land"
         },
         {
           "source": "wikimedia",
@@ -224,11 +451,15 @@
         },
         {
           "source": "wikimedia",
-          "query": "Fordlandia hospital"
+          "query": "Fordlandia water tank"
         },
         {
           "source": "wikimedia",
-          "query": "Fordlandia water tower"
+          "query": "Fordlandia hospital"
+        },
+        {
+          "source": "video",
+          "query": "Amazon children running street Fordlandia"
         }
       ],
       "short_candidate": true
@@ -238,12 +469,20 @@
       "narration": "Henry Ford tried to run the Amazon like an assembly line. He planned the houses, the food, the clock, and even the trees. But the forest had its own rules, and so did the people who lived there. That's the real lesson of Fordlândia. Money and machines can build a town. They can't make a place, or its people, behave like car parts. And here's a twist. Decades before Ford arrived, the Amazon's first rubber boom had already built something incredible: an opera house, in the middle of the jungle. That story is coming soon on Brazilology. Subscribe so you don't miss it.",
       "visuals": [
         {
-          "source": "stock",
-          "query": "Amazon river sunset"
+          "source": "archive_video",
+          "query": "Ford assembly line 1920s"
         },
         {
           "source": "archive_video",
-          "query": "Ford assembly line"
+          "query": "Ford Brazil rubber plantation"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Teatro Amazonas Manaus"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Teatro Amazonas interior"
         }
       ],
       "short_candidate": false
@@ -306,7 +545,8 @@
     "Revolt cry 'Não somos cachorros'; managers spent the night on a boat mid-river; workers got their beans back (FAPESP).",
     "James Weir called in 1933 and advised leaving Fordlândia for Belterra (FAPESP).",
     "Getúlio Vargas visited Belterra in 1940 and praised it (FAPESP).",
-    "Price paid by Brazil: Atlas Obscura says $250,000, FAPESP says $500,000; script says 'less than half a million dollars'."
+    "Price paid by Brazil: Atlas Obscura says $250,000, FAPESP says $500,000; script says 'less than half a million dollars'.",
+    "Removido: o grito 'Não somos cachorros!' no Quebra-Panelas (nenhuma fonte encontrada)."
   ],
   "topic": "Fordlândia: Henry Ford's Lost City in the Amazon",
   "theme": "history",
@@ -319,7 +559,7 @@
     50.225,
     45.425,
     69.025,
-    56.55,
+    53.825,
     64.375,
     59.275,
     42.475,
@@ -329,62 +569,103 @@
   "image_files": [
     [
       "s01_1.jpg",
-      "s01_2.jpg",
-      "s01_3.jpg"
+      "s01_2.gfx.json",
+      "s01_3.jpg",
+      "s01_4.gfx.json",
+      "s01_5.jpg",
+      "s01_6.jpg"
     ],
     [
       "s02_1.jpg",
       "s02_2.jpg",
-      "s02_3.jpg"
+      "s02_3.gfx.json",
+      "s02_4.jpg",
+      "s02_5.gfx.json"
     ],
     [
-      "s03_1.jpg",
+      "s03_1.gfx.json",
       "s03_2.jpg",
-      "s03_3.jpg"
+      "s03_3.gfx.json",
+      "s03_4.jpg",
+      "s03_5.gfx.json",
+      "s03_6.jpg",
+      "s03_7.mp4",
+      "s03_8.jpg"
     ],
     [
-      "s04_1.jpg",
-      "s04_2.jpg",
-      "s04_3.jpg"
+      "s04_1.mp4",
+      "s04_2.mp4",
+      "s04_3.jpg",
+      "s04_4.mp4",
+      "s04_5.mp4",
+      "s04_6.jpg"
     ],
     [
-      "s05_1.jpg",
-      "s05_2.jpg",
-      "s05_3.jpg"
+      "s05_1.gfx.json",
+      "s05_2.mp4",
+      "s05_3.jpg",
+      "s05_4.jpg",
+      "s05_5.jpg",
+      "s05_6.jpg"
     ],
     [
-      "s06_1.jpg",
-      "s06_2.jpg",
-      "s06_3.jpg"
+      "s06_1.mp4",
+      "s06_2.gfx.json",
+      "s06_3.mp4",
+      "s06_4.jpg",
+      "s06_5.mp4",
+      "s06_6.jpg",
+      "s06_7.gfx.json",
+      "s06_8.mp4",
+      "s06_9.mp4"
     ],
     [
-      "s07_1.jpg",
-      "s07_2.jpg",
-      "s07_3.jpg"
+      "s07_1.gfx.json",
+      "s07_2.mp4",
+      "s07_3.jpg",
+      "s07_4.mp4",
+      "s07_5.mp4",
+      "s07_6.jpg",
+      "s07_7.jpg",
+      "s07_8.jpg"
     ],
     [
-      "s08_1.jpg",
-      "s08_2.jpg",
-      "s08_3.jpg"
+      "s08_1.mp4",
+      "s08_2.mp4",
+      "s08_3.jpg",
+      "s08_4.jpg",
+      "s08_5.gfx.json",
+      "s08_6.jpg",
+      "s08_7.mp4",
+      "s08_8.mp4"
     ],
     [
-      "s09_1.jpg",
+      "s09_1.gfx.json",
       "s09_2.jpg",
-      "s09_3.jpg"
+      "s09_3.gfx.json",
+      "s09_4.mp4",
+      "s09_5.jpg",
+      "s09_6.jpg",
+      "s09_7.jpg"
     ],
     [
       "s10_1.jpg",
-      "s10_2.jpg",
-      "s10_3.jpg"
+      "s10_2.gfx.json",
+      "s10_3.jpg",
+      "s10_4.gfx.json",
+      "s10_5.jpg"
     ],
     [
       "s11_1.jpg",
       "s11_2.jpg",
-      "s11_3.jpg"
+      "s11_3.jpg",
+      "s11_4.jpg"
     ],
     [
-      "s12_1.jpg",
-      "s12_2.webm"
+      "s12_1.mp4",
+      "s12_2.mp4",
+      "s12_3.jpg",
+      "s12_4.jpg"
     ]
   ],
   "music_mood": "documentary",
@@ -392,5 +673,11 @@
     "Comfortable Mystery 4",
     "Thinking Music",
     "Investigations"
+  ],
+  "archive_searches": [
+    "Ford Brazil rubber",
+    "Fordlandia Amazon plantation",
+    "Amazon rubber tappers 1930",
+    "Henry Ford rubber expedition"
   ]
 }

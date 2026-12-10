@@ -185,7 +185,7 @@ def _wikimedia(query: str, limit: int = 15) -> list[dict]:
     params = {
         "action": "query", "format": "json", "generator": "search",
         "gsrsearch": f"{query} filetype:bitmap", "gsrnamespace": 6, "gsrlimit": limit,
-        "prop": "imageinfo", "iiprop": "url|extmetadata|size",
+        "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 400,
     }
     pages = (_get_json("https://commons.wikimedia.org/w/api.php", params).get("query") or {}).get("pages", {})
     out = []
@@ -206,6 +206,7 @@ def _wikimedia(query: str, limit: int = 15) -> list[dict]:
             "author": _strip(meta.get("Artist", {}).get("value", "")) or "unknown",
             "license": _strip(meta.get("LicenseShortName", {}).get("value", "")),
             "page": info.get("descriptionurl", ""), "text": f"{title} {desc} {cats}",
+            "thumb": info.get("thumburl"),
         })
     return out
 
@@ -326,7 +327,9 @@ def _taken(c: dict, used: set[str]) -> bool:
 
 
 # fontes de banco cujas etiquetas enganam: o Gemini confere a miniatura antes de aceitar
-VISION_ENGINES = {"pixabay", "pixabay_video", "openverse", "wikimedia_video"}
+# todas as fontes: títulos do Wikimedia também enganam (um festival de música chamado "Fordlandia",
+# Henry Ford com um elefante para "Henry Ford")
+VISION_ENGINES = {"wikimedia", "pixabay", "pixabay_video", "openverse", "wikimedia_video"}
 
 
 def find(query: str, src: str, used: set[str], scene: str = "",
@@ -360,22 +363,71 @@ def find(query: str, src: str, used: set[str], scene: str = "",
     return None
 
 
+def _archive_used(out_dir: Path) -> dict:
+    f = out_dir / "archive_used.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _seed_library(library, out_dir: Path, skip: str = "") -> None:
+    """Trechos de arquivo já usados no vídeo não voltam (o reshot roda em outro processo)."""
+    for shot, (ident, t) in _archive_used(out_dir).items():
+        if shot != skip:
+            library.used.setdefault(ident, []).append(t)
+
+
 def grab_video(c: dict, out: Path, seconds: float = 15) -> bool:
     """Recorta só o trecho necessário do vídeo direto do servidor, em até 1080p e sem som.
     Filmes longos (arquivo histórico) começam a 20%, pulando cartelas de título."""
     dur = float(c.get("duration") or 0)
     start = c["start"] if c.get("start") is not None else (dur * 0.2 if dur > 60 else 0)
+    src = c["url"]
+    local = None
+    if "upload.wikimedia.org" in src:
+        # o Wikimedia recusa (429) os muitos pedidos curtos do FFmpeg: baixa o arquivo uma vez
+        local = _download_file(src, out.with_suffix(".src" + (Path(src).suffix or ".webm")))
+        if local is None:
+            return False
+        src = str(local)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-user_agent", UA["User-Agent"],
-           "-ss", f"{start:.1f}", "-t", str(seconds), "-i", c["url"], "-an",
+           "-ss", f"{start:.1f}", "-t", str(seconds), "-i", src, "-an",
            "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
            "-crf", "20", "-pix_fmt", "yuv420p", str(out)]
-    for attempt in range(2):
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        if r.returncode == 0 and out.exists() and out.stat().st_size > 50_000:
-            return True
-        time.sleep(3)
-    out.unlink(missing_ok=True)
-    return False
+    try:
+        for attempt in range(2):
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode == 0 and out.exists() and out.stat().st_size > 50_000:
+                if "archive film" in c.get("source", "").lower() and c.get("start") is not None:
+                    shot = out.stem.replace("_new_", "")
+                    used = _archive_used(out.parent)
+                    used[shot] = [c["page"].rstrip("/").rsplit("/", 1)[-1], c["start"] + 0.5]
+                    (out.parent / "archive_used.json").write_text(json.dumps(used, indent=1), encoding="utf-8")
+                return True
+            time.sleep(3)
+        out.unlink(missing_ok=True)
+        return False
+    finally:
+        if local:
+            local.unlink(missing_ok=True)
+
+
+def _download_file(url: str, target: Path, max_mb: int = 300) -> Path | None:
+    """Baixa um arquivo inteiro, esperando e tentando de novo quando o servidor pede calma (429)."""
+    for wait in (0, 10, 30, 60):
+        if wait:
+            time.sleep(wait)
+        try:
+            with requests.get(url, headers=UA, stream=True, timeout=60) as r:
+                if r.status_code == 429:
+                    continue
+                if r.status_code != 200 or int(r.headers.get("content-length") or 0) > max_mb * 2**20:
+                    return None
+                with open(target, "wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+            return target
+        except Exception:
+            target.unlink(missing_ok=True)
+    return None
 
 
 # atalhos usados nos testes
@@ -497,6 +549,8 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
         " ".join(variants(v["query"])[-1:]) for s_ in sections for v in s_.get("visuals", [])
         if v.get("source") == "archive_video" and v.get("query")]
     library = archive.Library(searches) if searches else None
+    if library:
+        (out_dir / "archive_used.json").unlink(missing_ok=True)  # busca nova do zero
     gfx_jobs: list[tuple[Path, int]] = []
     w, h = channel["visual"]["width"], channel["visual"]["height"]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -552,13 +606,16 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                 if found is None and tk:
                     if pool is None:
                         pool = _wikimedia(tk, 40) + _openverse(tk)
-                    for c in pool:
-                        if _taken(c, used) or not relevant(c["text"], tk):
+                    from . import vision
+                    fresh = [c for c in pool if not _taken(c, used) and relevant(c["text"], tk)]
+                    for start in range(0, min(len(fresh), 18), 6):  # o Gemini olha de 6 em 6
+                        choice = vision.pick(fresh[start:start + 6], query, _scene(sec, vi), topic)
+                        if choice is None:
                             continue
-                        data = _download(c["url"])
-                        used.add(c["url"])
+                        data = _download(choice["url"])
+                        used.add(choice["url"])
                         if data:
-                            found, fallback = (c, data), True
+                            found, fallback = (choice, data), True
                             break
                 if found and found[0].get("kind") == "video":
                     hit = found[0]
@@ -631,9 +688,30 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                     [tgt.name, h2["source"], query]]
                 break
         if not ok and result[si - 1][idx] == vid:
+            # o vídeo não baixou: tenta uma foto do mesmo assunto, depois repete uma foto real da
+            # seção; o cartão verde só em último caso (ele apareceu no gancho do vídeo 2)
             tgt = out_dir / f"s{si:02d}_{vi}.jpg"
-            fit_16x9(placeholder(sec["heading"], w, h), w, h).save(tgt, quality=92)
+            credits[:] = [c for c in credits if c[0] != vid.name]
+            sheet_rows[:] = [r for r in sheet_rows if r[0] != f"_posters/{vid.stem}.jpg"]
+            photo = find(query, "wikimedia", used, sec.get("narration", ""), topic)
+            if photo and photo[1]:
+                img = Image.open(io.BytesIO(photo[1]))
+                used.update({photo[0]["url"], _key(photo[0])})
+                credits.append([tgt.name, photo[0]["source"], photo[0]["title"], photo[0]["author"],
+                                photo[0]["license"], photo[0]["page"]])
+                label = photo[0]["source"]
+            else:
+                same = [f for f in result[si - 1] if f.suffix == ".jpg" and f.exists()]
+                if same:
+                    img, label = Image.open(same[0]), f"repete {same[0].name}"
+                    row = next((c for c in credits if c[0] == same[0].name), None)
+                    if row:
+                        credits.append([tgt.name] + row[1:])
+                else:
+                    img, label = placeholder(sec["heading"], w, h), "placeholder"
+            fit_16x9(img, w, h).save(tgt, quality=92)
             result[si - 1][idx] = tgt
+            sheet_rows.append([tgt.name, label, query])
         if ok:
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(vid),
                             "-frames:v", "1", "-vf", "scale=640:-2",
@@ -669,5 +747,63 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
             encoding="utf-8",
         )
     sheet = contact_sheet(out_dir, sheet_rows)
+    cards = [r[0] for r in sheet_rows if r[1] == "placeholder"]
+    if cards:
+        print(f"  ATENÇÃO: {len(cards)} tomada(s) ficaram com o cartão verde (sem imagem): {', '.join(cards)}")
     print(f"  Confira as imagens de uma vez em: {sheet}")
     return result
+
+
+def refetch_one(channel: Channel, data: dict, vdir: Path, shot: str, query: str | None = None,
+                source: str | None = None) -> Path:
+    """Troca uma tomada só (ex.: 's07_5'), sem mexer nas outras. Se query/source vierem, substituem
+    as do roteiro. Atualiza credits.csv e image_files; a montagem seguinte reaproveita os outros clipes."""
+    from . import archive
+    m = re.fullmatch(r"s(\d+)_(\d+)", shot)
+    if not m:
+        raise SystemExit("Tomada no formato s07_5 (seção 7, imagem 5).")
+    si, vi = int(m.group(1)), int(m.group(2))
+    sec = data["sections"][si - 1]
+    vis = sec["visuals"][vi - 1]
+    if query:
+        vis["query"] = query
+    if source:
+        vis["source"] = source
+    src, q = vis.get("source", "wikimedia"), vis["query"]
+    out_dir = vdir / "images"
+    w, h = channel["visual"]["width"], channel["visual"]["height"]
+    rows = list(csv.reader((out_dir / "credits.csv").open(encoding="utf-8")))
+    header, rows = rows[0], rows[1:]
+    used = {r[5] for r in rows} | {_key({"title": r[2]}) for r in rows}
+    old = [r for r in rows if Path(r[0]).stem == shot]
+    for r in old:  # a imagem atual não pode voltar
+        used |= {r[5], _key({"title": r[2]})}
+    library = archive.Library(data.get("archive_searches") or [q]) if src == "archive_video" else None
+    if library:
+        _seed_library(library, out_dir, skip=shot)
+    found = find(q, src, used, _scene(sec, vi), data.get("topic", ""), library)
+    if not found:
+        raise SystemExit(f"Nada novo encontrado para '{q}'. Tente outra busca com --query.")
+    hit, raw = found
+    tmp = out_dir / f"_new_{shot}.mp4"
+    if hit.get("kind") == "video" and not grab_video(hit, tmp):
+        raise SystemExit("O vídeo encontrado não baixou (a tomada antiga continua). "
+                         "Tente --source wikimedia ou --source video.")
+    for f in out_dir.glob(f"{shot}.*"):  # só agora, com a nova garantida, a antiga sai
+        if not f.name.endswith(".gfx.json"):
+            f.unlink()
+    if hit.get("kind") == "video":
+        target = out_dir / f"{shot}.mp4"
+        tmp.replace(target)
+    else:
+        target = out_dir / f"{shot}.jpg"
+        fit_16x9(Image.open(io.BytesIO(raw)), w, h).save(target, quality=92)
+    rows = [r for r in rows if Path(r[0]).stem != shot]
+    rows.append([target.name, hit["source"], hit["title"], hit.get("author", ""), hit.get("license", ""),
+                 hit.get("page", "")])
+    with open(out_dir / "credits.csv", "w", newline="", encoding="utf-8") as f:
+        wr = csv.writer(f)
+        wr.writerow(header)
+        wr.writerows(rows)
+    data["image_files"][si - 1][vi - 1] = target.name
+    return target

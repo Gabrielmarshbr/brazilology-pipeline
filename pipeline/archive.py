@@ -164,6 +164,30 @@ Reply JSON: {{"frames": [{{"n": 1, "desc": "...", "ok": true}}, ...]}}"""
     return out
 
 
+STOP = {"with", "from", "into", "the", "and", "for", "film", "footage", "historic", "historical", "old",
+         "vintage", "scenes", "scene"}
+
+
+def related(f: dict, search_text: str) -> bool:
+    """O filme fala do assunto? Pelo menos metade das palavras da busca (sem anos e palavras vazias)
+    precisa aparecer no título ou na descrição do catálogo."""
+    words = [w for w in re.findall(r"[a-z]{4,}", search_text.lower()) if w not in STOP]
+    if not words:
+        return True
+    hay = (f["title"] + " " + f["description"]).lower()
+    hits = sum(1 for w in words if w[:6] in hay)
+    return hits >= max(1, math.ceil(len(words) / 2))
+
+
+def _too_dark(frame: Path) -> bool:
+    """Quadro quase preto (fim de cena, filme subexposto): fica de fora."""
+    try:
+        from PIL import ImageStat
+        return ImageStat.Stat(Image.open(frame).convert("L")).mean[0] < 45
+    except Exception:
+        return False
+
+
 class Library:
     """Os filmes de arquivo de um vídeo e as cenas já usadas."""
 
@@ -173,20 +197,47 @@ class Library:
         self.used: dict[str, list[float]] = {}
 
     def _load(self) -> None:
-        ids: list[str] = []
+        ids: list[tuple[str, str]] = []
         for s in self.searches:
             for i in search(s):
-                if i not in ids:
-                    ids.append(i)
+                if i not in [x for x, _ in ids]:
+                    ids.append((i, s))
         self.films = []
-        for i in ids:
+        for i, s in ids:
             if len(self.films) >= MAX_FILMS:
                 break
             f = film(i)
+            if f and not related(f, s):
+                continue  # a busca do Internet Archive é larga: um comercial de queijo veio por "plantation"
             if f:
                 print(f"    arquivo: {f['title']} ({f['date']}, {f['length'] / 60:.0f} min)")
                 f["captions"] = captions(f)
                 self.films.append(f)
+
+    def _damaged(self, f: dict, t: float) -> bool:
+        """Película muito estragada (manchas brancas, riscos, borrões cobrindo a imagem) parece amadora.
+        O Gemini olha o quadro escolhido e o seguinte; o veredito fica guardado no cache do filme."""
+        from . import vision
+        memo_path = CACHE / f["id"] / "damage.json"
+        memo = json.loads(memo_path.read_text(encoding="utf-8")) if memo_path.exists() else {}
+        k = str(int(t))
+        if k not in memo:
+            frames_dir = CACHE / f["id"] / "frames"
+            caps = [c["t"] for c in f["captions"]]
+            nxt = next((c for c in caps if c > t), None)
+            imgs = [Image.open(frames_dir / f"t{int(x):05d}.jpg") for x in ([t, nxt] if nxt else [t])
+                    if (frames_dir / f"t{int(x):05d}.jpg").exists()]
+            # nota de 1 a 5; só o 5 é recusado (o Gemini dá 4 até para quadros limpos, testado)
+            ans = vision.ask(imgs[:1], """A frame from a 1930s film. Rate how much print DAMAGE distracts a viewer, ignoring normal grain,
+softness, low contrast and black-and-white: 1 = clean for its age; 2 = a few specks; 3 = noticeable specks
+or scratches; 4 = many white/black spots or blotches over large parts of the picture; 5 = picture badly
+obscured. Reply JSON: {"damage": 1-5}""") or {}
+            try:
+                memo[k] = int(ans.get("damage", 1)) >= 5
+            except (TypeError, ValueError):
+                memo[k] = False
+            memo_path.write_text(json.dumps(memo), encoding="utf-8")
+        return memo[k]
 
     def pick(self, query: str, scene: str, topic: str, min_fit: int = 4) -> dict | None:
         """Melhor trecho de arquivo para a tomada, como candidato de vídeo para images.grab_video."""
@@ -198,8 +249,16 @@ class Library:
         from . import vision
         lines, index = [], {}
         for fi, f in enumerate(self.films, 1):
-            for c in f["captions"]:
+            caps = f["captions"]
+            for ci, c in enumerate(caps):
                 if not c["ok"] or any(abs(c["t"] - u) < MIN_GAP for u in self.used.get(f["id"], [])):
+                    continue
+                if _too_dark(CACHE / f["id"] / "frames" / f"t{int(c['t']):05d}.jpg"):
+                    continue
+                # o trecho dura ~8 s: a cena seguinte também precisa servir (sem cartela de fim,
+                # texto ou tela preta; "End of Recording" apareceu assim no vídeo 1)
+                nxt = caps[ci + 1] if ci + 1 < len(caps) else None
+                if nxt is None or not nxt["ok"] or nxt["t"] - c["t"] > 20 or                         _too_dark(CACHE / f["id"] / "frames" / f"t{int(nxt['t']):05d}.jpg"):
                     continue
                 key = f"F{fi}@{int(c['t'])}"
                 index[key] = (f, c["t"])
@@ -221,10 +280,17 @@ fit: 5 = shows exactly this story's subject (the same place, people or event);
 4 = the right subject and era, a slightly different moment; 3 = same era or region but generic;
 2 or 1 = unrelated. Do not pick footage of another country or subject when the narration is specific.
 Reply JSON: {{"key": "F1@57", "fit": 1-5, "why": "short"}}"""
-        ans = vision.ask([], prompt)
-        if not ans or ans.get("key") not in index or int(ans.get("fit", 0)) < min_fit:
+        for _ in range(3):  # até 3 tentativas: um quadro recusado pela película sai da lista
+            ans = vision.ask([], prompt)
+            if not ans or ans.get("key") not in index or int(ans.get("fit", 0)) < min_fit:
+                return None
+            f, t = index[ans["key"]]
+            if not self._damaged(f, t):
+                break
+            self.used.setdefault(f["id"], []).append(t)  # não volta a ser oferecido
+            prompt = prompt.replace(next(ln for ln in lines if ln.startswith(ans["key"] + " ")) + chr(10), "")
+        else:
             return None
-        f, t = index[ans["key"]]
         self.used.setdefault(f["id"], []).append(t)
         return {"url": f["url"], "source": "Internet Archive (archive film)", "title": f"{f['title']} ({f['date']})",
                 "author": f["author"], "license": f["license"], "page": f["page"], "kind": "video",

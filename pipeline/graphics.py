@@ -225,8 +225,29 @@ _GEOCACHE = GEO / "geocode_cache.json"
 _last_geo = 0.0
 
 
+def _name_variants(name: str) -> list[str]:
+    """'Tapajos River, Para, Brazil' → também 'Rio Tapajos, Para, Brazil', 'Tapajos, Para, Brazil'
+    (o OpenStreetMap usa os nomes em português)."""
+    out = [name]
+    parts = [p.strip() for p in name.split(",")]
+    m = re.match(r"^(.*?)\s+(River|Rio)$", parts[0], re.I)
+    if m:
+        out.append(", ".join([f"Rio {m.group(1)}"] + parts[1:]))
+        out.append(", ".join([m.group(1)] + parts[1:]))
+    return list(dict.fromkeys(out))  # nunca só a região: o marcador cairia no lugar errado
+
+
 def geocode(name: str) -> tuple[float, float] | None:
-    """(lon, lat) de um lugar pelo OpenStreetMap, com cache (1 consulta por segundo, como pede o serviço)."""
+    """(lon, lat) de um lugar pelo OpenStreetMap; tenta variações do nome antes de desistir."""
+    for v in _name_variants(name):
+        ll = _geocode_one(v)
+        if ll:
+            return ll
+    return None
+
+
+def _geocode_one(name: str) -> tuple[float, float] | None:
+    """Uma consulta ao OpenStreetMap, com cache (1 consulta por segundo, como pede o serviço)."""
     global _last_geo
     cache = json.loads(_GEOCACHE.read_text(encoding="utf-8")) if _GEOCACHE.exists() else {}
     if name in cache:
@@ -630,6 +651,8 @@ def render_stat(spec: dict, seconds: float, out: Path, w: int, h: int, fps: int,
     lab_font = _font(44, "bold")
     lab_lines = [_text_layer(ln, lab_font, OFFWHITE + (255,)) for ln in _wrap(label, lab_font, int(w * 0.7))[:2]]
     parts = _split_number(value) if spec.get("count", True) else None
+    if parts and (parts[1] < 10 or re.match(r"\s*([<>~≈]|(under|over|about|nearly|almost))", value, re.I)):
+        parts = None  # contar de 0 a 1 mostra "0 meter" quase o tempo todo: número pequeno entra pronto
     count_t = min(1.6, seconds * 0.4)
     cache: dict[str, Image.Image] = {}
     writer = _Writer(out, w, h, fps, frames, fade_in, fade_out)

@@ -8,6 +8,7 @@ Uso (no terminal, dentro da pasta do projeto):
   python run.py images <slug>         # só busca as imagens de novo
   python run.py render <slug>         # só remonta o vídeo (depois de trocar imagens à mão)
   python run.py visuals <slug>        # refaz o plano de tomadas (arquivo, fotos, gráficos) sem mexer no texto
+  python run.py reshot <slug> s07_5   # troca só essa tomada (--query "nova busca"), depois render
   python run.py list                  # mostra os vídeos e o status de cada um
 """
 from __future__ import annotations
@@ -163,6 +164,16 @@ def cmd_render(a, ch):
     _render(ch, data, vdir)
 
 
+def cmd_reshot(a, ch):
+    """Troca uma tomada só. Depois rode: python run.py render <slug> (os outros clipes são reaproveitados)."""
+    data, vdir = _load(a.slug)
+    for shot in a.shots:
+        t = images.refetch_one(ch, data, vdir, shot, a.query, a.source)
+        print(f"{shot}: nova tomada {t.name}")
+    _save(data, vdir)
+    print(f"Confira e depois rode: python run.py render {a.slug}")
+
+
 def cmd_list(a, ch):
     root = ROOT / "videos"
     for d in sorted(root.glob("*/script.json")) if root.exists() else []:
@@ -192,11 +203,16 @@ def main():
     m = sub.add_parser("music", help="troca só a música do vídeo pronto (rápido)")
     m.add_argument("slug")
     m.add_argument("--mood", choices=music.MOODS, help="clima da trilha")
+    r = sub.add_parser("reshot", help="troca uma ou mais tomadas (ex.: s07_5) sem refazer as outras")
+    r.add_argument("slug")
+    r.add_argument("shots", nargs="+")
+    r.add_argument("--query", help="nova busca para a tomada")
+    r.add_argument("--source", help="novo tipo: wikimedia, video, archive_video, stock")
     sub.add_parser("list")
     a = p.parse_args()
     ch = load_channel(a.channel)
     {"new": cmd_new, "approve": cmd_approve, "build": cmd_build, "images": cmd_images,
-     "render": cmd_render, "music": cmd_music, "visuals": cmd_visuals, "list": cmd_list}[a.cmd](a, ch)
+     "render": cmd_render, "music": cmd_music, "visuals": cmd_visuals, "reshot": cmd_reshot, "list": cmd_list}[a.cmd](a, ch)
 
 
 if __name__ == "__main__":

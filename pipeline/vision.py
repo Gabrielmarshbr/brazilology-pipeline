@@ -65,7 +65,10 @@ def ask(images: list, prompt: str) -> dict | None:
             resp = _gemini().models.generate_content(
                 model=model, contents=parts + [prompt],
                 config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0))
-            return json.loads(resp.text)
+            ans = json.loads(resp.text)
+            if isinstance(ans, list):  # às vezes o Gemini devolve [ {...} ]
+                ans = next((x for x in ans if isinstance(x, dict)), {})
+            return ans if isinstance(ans, dict) else None
         except errors.APIError as e:
             if e.code == 429 and "quota" in str(e).lower() and "day" in str(e).lower():
                 print("  Cota diária do Gemini acabou: o resto das escolhas é feito só pelas etiquetas.")
@@ -102,7 +105,9 @@ talking about? Rate its fit:
 4 = clearly the same kind of thing in the right place or era (e.g. a real rubber tree for "rubber tree");
 3 = plausible but generic filler (any forest, any river, any sunset, any crowd);
 2 or 1 = wrong: another country's famous landmark, another meaning of the word (medical gloves for
-"latex", a houseplant for a rubber plantation), cartoon/fantasy/CGI art, big text or logos on screen.
+"latex", a houseplant for a rubber plantation), cartoon/fantasy/CGI art, big text or logos on screen,
+collages or multi-panel figures (panels labelled A, B, C), charts, diagrams or scientific figures,
+scanned documents, letters or pages of text (a letter that merely mentions the person is NOT a photo of them).
 Reply JSON: {{"best": <candidate number>, "fit": <1-5>, "why": "<short reason>"}}"""
     ans = ask(imgs, prompt)
     if ans is None:
