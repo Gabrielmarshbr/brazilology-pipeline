@@ -51,12 +51,24 @@
           "label": "Spent by Henry Ford on Fordlândia project"
         },
         {
-          "source": "video",
-          "query": "Fordlandia aerial ruins"
+          "source": "archive_video",
+          "query": "Ford water tower over Fordlandia town 1930s"
         },
         {
           "source": "stock",
           "query": "Car tire tread close up"
+        },
+        {
+          "source": "archive_video",
+          "query": "Ford assembly line factory 1920s"
+        },
+        {
+          "source": "archive_video",
+          "query": "American-style staff houses at Fordlandia plantation town, 1930s"
+        },
+        {
+          "source": "archive_video",
+          "query": "Brazilian workers at the Ford rubber plantation, 1930s"
         }
       ],
       "short_candidate": true
@@ -204,8 +216,8 @@
           "query": "Amazon wooden stilt house"
         },
         {
-          "source": "wikimedia",
-          "query": "Fordlandia sawmill"
+          "source": "archive_video",
+          "query": "Fordlandia sawmill lumber 1930s"
         },
         {
           "source": "wikimedia",
@@ -282,8 +294,8 @@
           "query": "Fordlandia workers crowd"
         },
         {
-          "source": "wikimedia",
-          "query": "Fordlandia time clock riot 1930"
+          "source": "archive_video",
+          "query": "Fordlandia workers crowd 1930"
         },
         {
           "source": "archive_video",
@@ -455,11 +467,11 @@
         },
         {
           "source": "wikimedia",
-          "query": "Fordlandia hospital"
+          "query": "Rio Tapajós"
         },
         {
           "source": "video",
-          "query": "Amazon children running street Fordlandia"
+          "query": "Tapajos river Amazon"
         }
       ],
       "short_candidate": true
@@ -568,11 +580,14 @@
   ],
   "image_files": [
     [
+      "s01_7.jpg",
       "s01_1.jpg",
       "s01_2.gfx.json",
+      "s01_5.mp4",
+      "s01_8.mp4",
       "s01_3.jpg",
       "s01_4.gfx.json",
-      "s01_5.jpg",
+      "s01_9.mp4",
       "s01_6.jpg"
     ],
     [
@@ -605,7 +620,7 @@
       "s05_2.mp4",
       "s05_3.jpg",
       "s05_4.jpg",
-      "s05_5.jpg",
+      "s05_5.mp4",
       "s05_6.jpg"
     ],
     [
@@ -622,7 +637,6 @@
     [
       "s07_1.gfx.json",
       "s07_2.mp4",
-      "s07_3.jpg",
       "s07_4.mp4",
       "s07_5.mp4",
       "s07_6.jpg",
@@ -652,13 +666,11 @@
       "s10_1.jpg",
       "s10_2.gfx.json",
       "s10_3.jpg",
-      "s10_4.gfx.json",
-      "s10_5.jpg"
+      "s10_4.gfx.json"
     ],
     [
       "s11_1.jpg",
       "s11_2.jpg",
-      "s11_3.jpg",
       "s11_4.jpg"
     ],
     [

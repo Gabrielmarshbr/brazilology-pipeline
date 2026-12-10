@@ -653,6 +653,8 @@ def render_stat(spec: dict, seconds: float, out: Path, w: int, h: int, fps: int,
     parts = _split_number(value) if spec.get("count", True) else None
     if parts and (parts[1] < 10 or re.match(r"\s*([<>~≈]|(under|over|about|nearly|almost))", value, re.I)):
         parts = None  # contar de 0 a 1 mostra "0 meter" quase o tempo todo: número pequeno entra pronto
+    if parts and re.fullmatch(r"\s*1[0-9]{3}|20[0-9]{2}\s*", value):
+        parts = None  # ano não se conta de 0 a 1688: entra pronto
     count_t = min(1.6, seconds * 0.4)
     cache: dict[str, Image.Image] = {}
     writer = _Writer(out, w, h, fps, frames, fade_in, fade_out)

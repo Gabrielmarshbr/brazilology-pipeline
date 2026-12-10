@@ -1,0 +1,1482 @@
+{
+  "title_options": [
+    "Snake Island: Why Brazil Banned Humans From Entering",
+    "Inside Brazil's Forbidden Snake Island",
+    "The Deadly Truth About Brazil's Snake Island"
+  ],
+  "thumbnail_text": "BRAZIL'S FORBIDDEN SNAKE ISLAND",
+  "music_mood": "mystery",
+  "description": "Ilha da Queimada Grande, off the coast of São Paulo, is closed to the public and home to the golden lancehead, a pit viper found nowhere else on Earth. How it got trapped there, why it hunts birds, what scientists really counted (it's not one snake per square meter), and why the species is Critically Endangered.",
+  "tags": [
+    "Snake Island",
+    "Ilha da Queimada Grande",
+    "Snake Island Brazil",
+    "Queimada Grande",
+    "Golden Lancehead",
+    "Bothrops insularis",
+    "Forbidden Island Brazil",
+    "Sao Paulo coast",
+    "Instituto Butantan",
+    "Brazil wildlife documentary",
+    "Brazilology",
+    "Brazilian Navy Snake Island",
+    "Brazil explained",
+    "Venomous snakes Brazil"
+  ],
+  "sections": [
+    {
+      "heading": "The Forbidden Island",
+      "narration": "About thirty-three kilometers off the coast of São Paulo, there's a small, steep island covered in forest. It has a lighthouse, but no one lives there. Fishermen don't land on it. Tourists can't visit. Brazil only lets the Navy and a few authorized scientists set foot on it. Its official name is Ilha da Queimada Grande. Everyone else calls it Snake Island. It's the only place on Earth where the golden lancehead lives, a pit viper found nowhere else, with a venom scientists have described as one of the most potent in its family. The internet says there's a snake on every square meter. That's not true. The real story is stranger. How did a snake end up trapped on one rock? Why does it hunt birds? And why might this tiny population be in more danger than the people who fear it?",
+      "visuals": [
+        {
+          "source": "video",
+          "query": "Queimada Grande island aerial ocean view"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Queimada Grande island steep cliff coastline"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Queimada Grande lighthouse automated tower"
+        },
+        {
+          "source": "stock",
+          "query": "Brazilian fishing boat offshore Atlantic"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Brazilian Navy officers patrol boat"
+        },
+        {
+          "source": "map",
+          "query": "Map of Sao Paulo coast to Queimada Grande Island",
+          "places": [
+            "Sao Paulo, Brazil",
+            "Ilha da Queimada Grande, Sao Paulo, Brazil"
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Bothrops insularis snake golden lancehead on branch"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Bothrops insularis golden lancehead snake head detail"
+        },
+        {
+          "source": "stat",
+          "query": "Snake Island population myth density statistic",
+          "value": "1 per m²",
+          "label": "Common internet myth about Snake Island density"
+        },
+        {
+          "source": "stock",
+          "query": "Dense Atlantic rainforest canopy vegetation"
+        },
+        {
+          "source": "video",
+          "query": "Golden lancehead viper perching on tree branch"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Farol da Ilha de Queimada Grande São Paulo - SP (52390743675)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Farol da Ilha de Queimada Grande São Paulo - SP (52390624264)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "ROGERIO CASSIMIRO-SP Itanhaem ilha queimada grande (40845896352)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Navio Balizador Faroleiro Mario Seixas (H26) na Ilha da Queimada Grande (52695024263)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Jararaca-ilhoa-ARIE Ilhas Queimada Grande e Queimada Pequena-Rafael Mitsuo(001)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Jararaca-ilhoa-ARIE Ilhas Queimada Grande e Queimada Pequena-Rafael Mitsuo(003)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "ROGERIO CASSIMIRO-SP Itanhaem ilha queimada grande (40845897812)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande SP OAVM",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "Cut Off by the Sea",
+      "narration": "Snake Island hasn't always been an island. During the last ice age, so much water was locked up in ice that sea levels were far lower than today, and Queimada Grande was a hill connected to the mainland. Then the ice melted. As the ocean rose, at the end of the last glacial period, the sea flooded the lowlands and cut the hill off. Thousands of years ago, a population of pit vipers related to the mainland jararaca was trapped on just forty-three hectares of rock and forest, a bit smaller than sixty soccer fields. From then on, they evolved on their own. Over thousands of years, they became a separate species: Bothrops insularis, the golden lancehead, named for its pale, yellowish color.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Mainland Jararaca snake Bothrops jararaca ground camouflage"
+        },
+        {
+          "source": "stat",
+          "query": "Total area size of Snake Island",
+          "value": "43 hectares",
+          "label": "Total land area of Queimada Grande"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Bothrops insularis coiled yellow pit viper"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Farol da Ilha de Queimada Grande São Paulo - SP (52390743590)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops jararaca descansando na trilha",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Instituto Butantã (2)",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "A Snake That Hunts Birds",
+      "narration": "On the mainland, the jararaca mostly hunts small mammals on the ground. Snake Island has no such menu. What it does have is birds. More than forty bird species have been recorded on the island, and many stop there during migration. So the golden lancehead learned to hunt them. Adults wait in trees and bushes for a perching bird to land within reach. Their diet is mostly birds, though they've also been recorded eating lizards and even other snakes. The young ones are different. Newborns and juveniles feed mainly on invertebrates, like centipedes, before they're big enough to take on birds. It's a hard way to make a living, on an island where a meal can literally fly away.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Bothrops jararaca coiled on forest leaf litter"
+        },
+        {
+          "source": "video",
+          "query": "Migratory seabirds perching on coastal rocks"
+        },
+        {
+          "source": "stat",
+          "query": "Number of bird species on island",
+          "value": "40+",
+          "label": "Bird species recorded on Queimada Grande"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Bothrops insularis in low tree branches hunting"
+        },
+        {
+          "source": "stock",
+          "query": "Tropical centipede crawling on leaf"
+        },
+        {
+          "source": "video",
+          "query": "Flock of birds taking off from island trees"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Rogerio Cassimiro Itanhaem ilha queimada grande Itanhaem SP (39779744450)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande SP OAVM 11 04 1996",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis regurgitando1 Queimada Grande SP OAVM",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "A centipede, a species of Scolopendra,",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "Why the Venom Is So Strong",
+      "narration": "Hunting birds creates a problem. When a snake bites a mouse, the mouse runs a few meters and collapses. When a snake bites a bird, the bird can fly off and die somewhere the snake will never find it. Scientists think this pushed the golden lancehead toward a faster, stronger venom. A 1995 study by researchers in Brazil suggested its venom is about five times as potent as the jararaca's, and it's considered the fastest-acting venom in its genus. Lab studies also found that the adults' venom is more toxic than that of the young, matching the change in diet from invertebrates to birds. No confirmed human bite from a golden lancehead has been officially reported. But its mainland relatives cause many of Brazil's snakebites every year.",
+      "visuals": [
+        {
+          "source": "stat",
+          "query": "Venom potency ratio graphic",
+          "value": "5x",
+          "label": "Potency compared to mainland jararaca venom"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Juvenile Bothrops insularis showing pale tail tip caudal luring"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Bothrops jararaca snake head closeup threat display"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis regurgitando2 Queimada Grande SP OAVM2",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Ilha Queimada Grande SP OAVM",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Jararaca - Bothrops jararaca - Sibilando",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops jararaca-PE Serra do Mar-Jpdandretta(001)",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "The Myth of One Snake Per Square Meter",
+      "narration": "So how many snakes are there? You've probably heard that there's one snake for every square meter of the island. Old estimates did put the population in the hundreds of thousands. But when scientists actually counted, the numbers were much lower. The first systematic estimate, published in 2008 by Marcio Martins, Ricardo Sawaya and Otavio Marques, put the population at roughly two thousand to four thousand snakes, living almost entirely in the forest. A 2021 study, using field surveys and 3D scans of the island, estimated between about two thousand four hundred and two thousand nine hundred. That's still an extremely dense population for a snake. But it's a population in the low thousands, not a carpet of serpents.",
+      "visuals": [
+        {
+          "source": "timeline",
+          "query": "Scientific population survey dates timeline",
+          "events": [
+            {
+              "year": "2008",
+              "label": "First systematic population estimate"
+            },
+            {
+              "year": "2021",
+              "label": "3D scan island density survey"
+            }
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Instituto Butantan main building entrance Sao Paulo"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Dense forest vegetation floor Queimada Grande"
+        },
+        {
+          "source": "video",
+          "query": "Golden lancehead camouflaged among green leaves"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis macho e femea2 Queimada Grande Instituto Butantan SP OAVM",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande SP OAVM 1995",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande2 SP OAVM 03 1995",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "The Lighthouse",
+      "narration": "Ships heading to and from the port of Santos pass not far from the island. In 1909, a lighthouse was built on Queimada Grande to warn them away from its rocks. For some years, keepers lived on the island. By the 1920s, the lighthouse was automated, and the last people left. You'll find dramatic stories online about lighthouse keepers killed by snakes. There's no solid record to back them up, so treat them as legend. Today, the Brazilian Navy still maintains the lighthouse, visiting the island when maintenance is needed. And that's one of the few reasons anyone is allowed to land there at all.",
+      "visuals": [
+        {
+          "source": "map",
+          "query": "Shipping lane map from Santos past Queimada Grande",
+          "places": [
+            "Port of Santos, Sao Paulo, Brazil",
+            "Ilha da Queimada Grande, Sao Paulo, Brazil"
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Historical photograph of Queimada Grande lighthouse standing on cliff top"
+        },
+        {
+          "source": "archive_video",
+          "query": "Brazilian coast steamship historical footage"
+        },
+        {
+          "source": "stock",
+          "query": "Brazilian Navy vessel near rocky island shore"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Navio saindo do Porto de Santos - panoramio",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Farol da Ilha de Queimada Grande, no estado de São Paulo. (52957893771)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Sargento Faroleiro realiza manutenção no Farol da Ilha da Queimada Grande - 2023 (52957297472)",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "Why the Name Means Big Burn",
+      "narration": "Queimada Grande means something like the Big Burn. Queimada is the Portuguese word for a fire set to clear land. According to the most common account, people once tried to clear part of the island for a banana plantation by burning the forest, and fires were also set in an attempt to kill the snakes. Whatever the exact history, the scars are still there. Part of the island lost its forest and is now covered in grass and bare rock. The snakes live almost entirely in what's left of the forest. On an island this small, every patch of trees counts.",
+      "visuals": [
+        {
+          "source": "stock",
+          "query": "Deforested grassy hillside on coastal island"
+        },
+        {
+          "source": "video",
+          "query": "Rainforest canopy foliage Queimada Grande"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Aerial of forest patch surrounded by cliffs and sea"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Rogerio Cassimiro Itanhaem ilha queimada grande Itanhaem SP (41547083432)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande SP empoleirada 5m OAVM",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande3 SP OAVM 03 1995",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "Smugglers and Medicine",
+      "narration": "Being the only snake of its kind on Earth makes the golden lancehead valuable, and not only to scientists. Researchers have reported being approached with offers of up to thirty thousand dollars for a specimen. Illegal collecting is one of the threats to the species. Scientists, on the other hand, are interested in what its venom could teach us. And there's a famous precedent. In the 1960s, the Brazilian pharmacologist Sérgio Ferreira studied the venom of the mainland jararaca, the golden lancehead's close relative. Molecules he found in it helped lead to captopril, one of the first drugs of its kind for high blood pressure, still used by millions of people today.",
+      "visuals": [
+        {
+          "source": "stat",
+          "query": "Black market value of golden lancehead",
+          "value": "$30,000",
+          "label": "Black market price offered per golden lancehead specimen"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Dr Sergio Henrique Ferreira Brazilian pharmacologist portrait"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Antivenom serum vials manufactured by Instituto Butantan"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Instituto Butantan (47495502971)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops jararaca 321960271",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Captopril ball-and-stick model",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "Inside the Restricted Zone",
+      "narration": "Quick pause. If you're enjoying this, subscribing really helps the channel. So who actually gets to go? Queimada Grande is closed to the public, for the safety of people and of the snakes. Access is limited to the Brazilian Navy and to researchers authorized by ICMBio, the government agency that manages Brazil's protected areas. The island is part of a protected Area of Relevant Ecological Interest, together with the smaller island next to it, Queimada Pequena. There's no beach or harbor. Landing means getting from a boat onto steep, wet rock, often in rough sea. And once ashore, researchers move carefully through the forest, watching every branch, because the snakes are well camouflaged and the nearest hospital is a long boat ride away.",
+      "visuals": [
+        {
+          "source": "map",
+          "query": "Map of protected area including Queimada Pequena",
+          "places": [
+            "Itanhaem, Sao Paulo, Brazil",
+            "Ilha da Queimada Grande, Sao Paulo, Brazil"
+          ]
+        },
+        {
+          "source": "wikimedia",
+          "query": "Queimada Pequena island rock outcrop"
+        },
+        {
+          "source": "video",
+          "query": "Researchers landing small boat on rocky coast"
+        },
+        {
+          "source": "stock",
+          "query": "Herpetologists conducting snake field research"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "ROGERIO CASSIMIRO-SP Itanhaem ilha queimada pequena (40845895502)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "ROGERIO CASSIMIRO-SP Itanhaem ilha queimada pequena (27017512628)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis macho e femea Instituto Butantan SP OAVM",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis 210457562",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    },
+    {
+      "heading": "A Population at Risk",
+      "narration": "Here's the twist. The scariest snake on Snake Island is the one in trouble. The golden lancehead is listed as Critically Endangered by the International Union for Conservation of Nature. Its whole world is one tiny island, and its habitat has shrunk. And there's another problem: isolation. Researchers have found intersex individuals in the population, snakes born with both male and female reproductive organs, and most of them appear to be sterile. Scientists link this, and other signs of reduced fertility, to heavy inbreeding in a small population that has been isolated for thousands of years. Add illegal collecting and the loss of forest, and you have a species with almost no room for mistakes.",
+      "visuals": [
+        {
+          "source": "stat",
+          "query": "IUCN conservation status graphic",
+          "value": "Critically Endangered",
+          "label": "IUCN Red List status of Bothrops insularis"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Isolated island aerial view Atlantic ocean"
+        },
+        {
+          "source": "video",
+          "query": "Golden lancehead resting on low foliage"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Queimada Grande SP OAVM 95",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Bothrops insularis Instituto Butantã (3)",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": true
+    },
+    {
+      "heading": "The Guarded Rock",
+      "narration": "So, is Snake Island the most dangerous place in Brazil? For people, probably not. Nobody lives there, and almost nobody is allowed to land. For the golden lancehead, though, it's everything. It's an island that shows how quickly evolution can work when a population is cut off: a new species, a new diet, and a venom tuned for birds. Brazil's ban isn't really about keeping a monster locked away. It's about protecting one of the strangest animals on the planet, in the only home it has. If you liked this story, subscribe to Brazilology. There's a lot more of Brazil that most people have never heard about.",
+      "visuals": [
+        {
+          "source": "wikimedia",
+          "query": "Queimada Grande island jagged coastline cliffs waves"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Golden lancehead viper head macro profile"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "(manual)",
+          "source": "wikimedia",
+          "type": "image"
+        },
+        {
+          "query": "Jararaca-ilhoa-ARIE Ilhas Queimada Grande e Queimada Pequena-Rafael Mitsuo(002)",
+          "source": "wikimedia",
+          "type": "image"
+        }
+      ],
+      "short_candidate": false
+    }
+  ],
+  "archive_searches": [
+    "Brazil coast navy 1920s",
+    "Lighthouse Atlantic ocean newsreel",
+    "Santos port Brazil 1930s",
+    "Serpent reptile laboratory 1950s"
+  ],
+  "sources": [
+    {
+      "title": "Wikipedia: Ilha da Queimada Grande",
+      "url": "https://en.wikipedia.org/wiki/Ilha_da_Queimada_Grande"
+    },
+    {
+      "title": "Wikipedia: Golden lancehead",
+      "url": "https://en.wikipedia.org/wiki/Golden_lancehead"
+    },
+    {
+      "title": "Martins, Sawaya & Marques (2008), A First Estimate of the Population Size of the Critically Endangered Lancehead, South American Journal of Herpetology",
+      "url": "https://bioone.org/journals/south-american-journal-of-herpetology/volume-3/issue-2/1808-9798(2008)3%5b168%3aAFEOTP%5d2.0.CO%3b2/A-First-Estimate-of-the-Population-Size-of-the-Critically/10.2994/1808-9798(2008)3[168:AFEOTP]2.0.CO;2.short"
+    },
+    {
+      "title": "Guimarães et al. (2014), Population Dynamics of the Golden Lancehead, PLOS ONE",
+      "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3995933/"
+    },
+    {
+      "title": "National Geographic Brasil: Ilha das Cobras",
+      "url": "https://www.nationalgeographicbrasil.com/animais/2023/03/ilha-das-cobras-o-que-voce-nao-sabia-sobre-a-ilha-tomada-por-serpentes-no-litoral-brasileiro"
+    },
+    {
+      "title": "Wikipedia: Captopril",
+      "url": "https://en.wikipedia.org/wiki/Captopril"
+    }
+  ],
+  "affiliate_products": [
+    {
+      "name": "Snakes of South America Field Guide",
+      "search": "South American reptiles field guide book",
+      "why": "A great companion book for wildlife enthusiasts interested in South American venomous snakes and biodiversity."
+    },
+    {
+      "name": "Bite-Proof Snake Gaiters",
+      "search": "Snake gaiters protective leg guards",
+      "why": "Essential protective gear used by field researchers working in areas inhabited by venomous pit vipers."
+    }
+  ],
+  "fact_check": [
+    "Ilha: cerca de 33 km da costa de SP, 43 ha, até 206 m de altitude; separada do continente pela subida do mar no fim da última glaciação (Wikipedia: Ilha da Queimada Grande; Golden lancehead).",
+    "Acesso só para a Marinha e pesquisadores autorizados pelo ICMBio; ARIE Ilhas Queimada Pequena e Queimada Grande (1985) (Wikipedia).",
+    "Mais de 40 espécies de aves registradas; adultos comem principalmente aves que pousam, também lagartos e canibalismo; filhotes e jovens comem principalmente invertebrados (Wikipedia: Golden lancehead; Rodrigues/Marques).",
+    "Veneno cerca de 5 vezes mais potente que o da jararaca (Duarte, Puorto & Franco 1995) e o de ação mais rápida do gênero; veneno do adulto mais tóxico que o do jovem (Zelanis et al. 2008). Sem registro oficial de picada em humano (Wikipedia).",
+    "População: 2.000 a 4.000 (Martins, Sawaya & Marques 2008, levantamento por parcelas); 2.414 a 2.899 em estimativa de 2021 com escaneamento 2D/3D (Wikipedia: Golden lancehead). Mito antigo de ~430.000 cobras (1 por m²) desatualizado.",
+    "Farol construído em 1909; automatizado na década de 1920, quando saíram os últimos moradores (Wikipedia; National Geographic Brasil). Histórias de faroleiros mortos por cobras: lenda sem registro.",
+    "Nome: 'queimada' = fogo para limpar terreno; tentativa de abrir bananal com fogo e fogo para matar as cobras (Wikipedia).",
+    "Ofertas de até US$ 30 mil por exemplar relatadas a pesquisadores em 2008 (Wikipedia: Golden lancehead).",
+    "Sérgio Ferreira estudou o veneno da Bothrops jararaca nos anos 1960 (fator potenciador da bradicinina), base para o captopril (Wikipedia: Captopril; Sérgio Henrique Ferreira).",
+    "Criticamente em Perigo (IUCN, avaliação 2021); intersexuais com hemipênis e órgãos femininos, a maioria estéril, atribuídos a endogamia (Wikipedia: Golden lancehead).",
+    "Removidos do roteiro gerado: farol de '206 metros' (é a altitude da ilha), automação 'em 1925' (fontes divergem: anos 1920), tesouro de Cavendish, '5 cobras por m²', '40% das fêmeas intersexuais' (sem fonte), espécies de lagartixa/ave sem confirmação, médico obrigatório e helicóptero de prontidão (sem fonte), 'US$ 10-30 mil', link para vídeo de Noronha que não existe."
+  ],
+  "topic": "Snake Island: The Place Brazil Forbids You to Visit",
+  "theme": "surprising",
+  "format": "Only in Brazil",
+  "status": "rendered",
+  "durations": [
+    51.875,
+    47.45,
+    43.8,
+    50.375,
+    49.375,
+    40.65,
+    35.65,
+    45.75,
+    49.9,
+    47.075,
+    38.625
+  ],
+  "image_files": [
+    [
+      "s01_20.jpg",
+      "s01_21.jpg",
+      "s01_22.jpg",
+      "s01_23.jpg",
+      "s01_6.gfx.json",
+      "s01_24.jpg",
+      "s01_25.jpg",
+      "s01_9.gfx.json",
+      "s01_26.jpg",
+      "s01_27.jpg"
+    ],
+    [
+      "s02_20.jpg",
+      "s02_21.jpg",
+      "s02_2.gfx.json",
+      "s02_3.jpg",
+      "s02_22.jpg"
+    ],
+    [
+      "s03_20.jpg",
+      "s03_3.gfx.json",
+      "s03_21.jpg",
+      "s03_22.jpg",
+      "s03_23.jpg"
+    ],
+    [
+      "s04_20.jpg",
+      "s04_21.jpg",
+      "s04_1.gfx.json",
+      "s04_22.jpg",
+      "s04_23.jpg"
+    ],
+    [
+      "s05_20.jpg",
+      "s05_1.gfx.json",
+      "s05_21.jpg",
+      "s05_22.jpg",
+      "s05_2.jpg"
+    ],
+    [
+      "s06_20.jpg",
+      "s06_1.gfx.json",
+      "s06_21.jpg",
+      "s06_22.jpg"
+    ],
+    [
+      "s07_20.jpg",
+      "s07_21.jpg",
+      "s07_22.jpg"
+    ],
+    [
+      "s08_20.jpg",
+      "s08_1.gfx.json",
+      "s08_21.jpg",
+      "s08_22.jpg"
+    ],
+    [
+      "s09_1.gfx.json",
+      "s09_20.jpg",
+      "s09_21.jpg",
+      "s09_22.jpg",
+      "s09_23.jpg"
+    ],
+    [
+      "s10_1.gfx.json",
+      "s10_20.jpg",
+      "s10_21.jpg"
+    ],
+    [
+      "s11_20.jpg",
+      "s11_2.jpg"
+    ]
+  ],
+  "music": [
+    "Peaceful Desolation",
+    "Comfortable Mystery 4",
+    "Hidden Agenda"
+  ]
+}

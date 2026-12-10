@@ -319,7 +319,23 @@ SEARCH_ORDER = {
 def _key(c: dict) -> str:
     """Identifica a mesma foto vinda de fontes diferentes (ex.: Wikimedia direto e via Openverse)."""
     name = re.sub(r"^file\s+", "", _norm(c.get("title", "")).strip())
-    return "title:" + re.sub(r"\b(jpe?g|png|tiff?)\b", "", name).strip()
+    name = re.sub(r"\b(jpe?g|png|tiff?)\b", "", name)
+    # "Fordlandia (cropped).JPG" é a mesma foto que "Fordlandia.JPG" (repetiu no gancho do vídeo 1)
+    name = re.sub(r"\b(cropped|edited|retouched|restored|crop|recortad[ao]|version)\b", "", name)
+    return "title:" + re.sub(r"\s+", " ", name).strip()
+
+
+def dhash(img: Image.Image) -> int:
+    """Impressão digital da imagem (64 bits): a mesma foto, mesmo recortada ou recomprimida,
+    dá quase o mesmo número."""
+    g = img.convert("L").resize((9, 8), Image.LANCZOS)
+    px = list(g.getdata())
+    return sum(1 << i for i in range(64) if px[(i // 8) * 9 + i % 8] > px[(i // 8) * 9 + i % 8 + 1])
+
+
+def same_photo(img: Image.Image, hashes: list[int], limit: int = 6) -> bool:
+    h = dhash(img)
+    return any(bin(h ^ x).count("1") <= limit for x in hashes)
 
 
 def _taken(c: dict, used: set[str]) -> bool:
@@ -514,7 +530,7 @@ def contact_sheet(out_dir: Path, rows: list[list[str]]) -> Path:
             sheet.paste(ImageOps.fit(Image.open(out_dir / fname).convert("RGB"), (tw, th)), (x, y))
         except Exception:
             pass
-        color = (255, 120, 120) if source in ("placeholder", "topic fallback") else (230, 230, 230)
+        color = (255, 120, 120) if source in ("placeholder", "topic fallback") or "SEM CHECAGEM" in source             else (230, 230, 230)
         d.text((x, y + th + 4), f"{fname}  ·  {source[:28]}", fill=color, font=small)
         d.text((x, y + th + 24), query[:46], fill=(170, 170, 170), font=small)
     target = out_dir / "contact_sheet.jpg"
@@ -556,6 +572,8 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "ai").mkdir(exist_ok=True)
     used: set[str] = set()
+    hashes: list[int] = []  # fotos já usadas, para não repetir a mesma imagem com outro nome
+    dropped: list[str] = []
     credits, ai_prompts, result, sheet_rows = [], [], [], []
     pool: list[dict] | None = None  # fotos do tema, usadas quando uma busca não acha nada
     from concurrent.futures import ThreadPoolExecutor
@@ -566,6 +584,7 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
 
     for si, sec in enumerate(sections, 1):
         files = []
+        n_vis = len(sec.get("visuals", []))
         for vi, vis in enumerate(sec.get("visuals", []), 1):
             target = out_dir / f"s{si:02d}_{vi}.jpg"
             src, query = vis.get("source", "wikimedia"), vis["query"]
@@ -608,6 +627,8 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                         pool = _wikimedia(tk, 40) + _openverse(tk)
                     from . import vision
                     fresh = [c for c in pool if not _taken(c, used) and relevant(c["text"], tk)]
+                    if not vision.available():
+                        fresh = []  # sem o Gemini, o palpite pelo tema traz lugares errados: a tomada sai
                     for start in range(0, min(len(fresh), 18), 6):  # o Gemini olha de 6 em 6
                         choice = vision.pick(fresh[start:start + 6], query, _scene(sec, vi), topic)
                         if choice is None:
@@ -633,23 +654,24 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                         img = Image.open(io.BytesIO(data))
                         img.load()
                         used.update({hit["url"], _key(hit)})
+                        if same_photo(img, hashes):
+                            raise ValueError("mesma foto de outra tomada")
+                        hashes.append(dhash(img))
                         label = "topic fallback" if fallback else hit["source"]
+                        from . import vision
+                        if not vision.available():
+                            label += " · SEM CHECAGEM"
                         credits.append([target.name, hit["source"], hit["title"], hit["author"],
                                         hit["license"], hit["page"]])
                     except Exception:
                         img = None
 
-            if img is None:
-                # nada específico: repete uma foto real desta seção ou da anterior (outro movimento)
-                prev = [f for f in files if f.suffix == ".jpg"] + \
-                       ([f for f in result[-1] if f.suffix == ".jpg"] if result else [])
-                if prev:
-                    src_img = prev[-1]
-                    img, label = Image.open(src_img), f"repete {src_img.name}"
-                    img.load()
-                    row = next((c for c in credits if c[0] == src_img.name), None)
-                    if row:
-                        credits.append([target.name] + row[1:])
+            if img is None and (files or vi < n_vis):
+                # nada novo: a tomada sai e as outras da seção ficam mais longas. Repetir foto
+                # cansa, e no gancho faz o espectador desistir (caixa-d'água 2x no vídeo 1)
+                dropped.append(target.stem)
+                sheet_rows.append([target.name, "removida (sem imagem nova)", query])
+                continue
             if img is None:
                 img, label = placeholder(sec["heading"], w, h), "placeholder"
                 credits.append([target.name, "placeholder", query, "-", "-", "-"])
@@ -700,15 +722,13 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                 credits.append([tgt.name, photo[0]["source"], photo[0]["title"], photo[0]["author"],
                                 photo[0]["license"], photo[0]["page"]])
                 label = photo[0]["source"]
+            elif len([f for f in result[si - 1] if f is not None]) > 1:
+                result[si - 1][idx] = None  # sai; as outras tomadas da seção cobrem o tempo
+                dropped.append(vid.stem)
+                sheet_rows.append([tgt.name, "removida (sem imagem nova)", query])
+                continue
             else:
-                same = [f for f in result[si - 1] if f.suffix == ".jpg" and f.exists()]
-                if same:
-                    img, label = Image.open(same[0]), f"repete {same[0].name}"
-                    row = next((c for c in credits if c[0] == same[0].name), None)
-                    if row:
-                        credits.append([tgt.name] + row[1:])
-                else:
-                    img, label = placeholder(sec["heading"], w, h), "placeholder"
+                img, label = placeholder(sec["heading"], w, h), "placeholder"
             fit_16x9(img, w, h).save(tgt, quality=92)
             result[si - 1][idx] = tgt
             sheet_rows.append([tgt.name, label, query])
@@ -746,12 +766,34 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
             "(ex.: s03_2.png) e rode de novo: python run.py images <slug>\n\n" + "\n".join(ai_prompts),
             encoding="utf-8",
         )
+    result = [[f for f in files if f is not None] for files in result]
+    if dropped:
+        print(f"  {len(dropped)} tomada(s) sem imagem nova saíram (sem repetir foto): {', '.join(dropped)}")
     sheet = contact_sheet(out_dir, sheet_rows)
     cards = [r[0] for r in sheet_rows if r[1] == "placeholder"]
     if cards:
         print(f"  ATENÇÃO: {len(cards)} tomada(s) ficaram com o cartão verde (sem imagem): {', '.join(cards)}")
+    unchecked = [r[0] for r in sheet_rows if "SEM CHECAGEM" in r[1]]
+    if unchecked:
+        print(f"  ATENÇÃO: a cota do Gemini acabou e {len(unchecked)} imagem(ns) entraram SEM CHECAGEM "
+              f"(em vermelho na folha). Revise-as ou rode o build de novo amanhã.")
     print(f"  Confira as imagens de uma vez em: {sheet}")
     return result
+
+
+def drop_shot(data: dict, vdir: Path, shot: str) -> None:
+    """Tira uma tomada do vídeo; as outras da seção ficam mais longas (melhor que repetir foto)."""
+    m = re.fullmatch(r"s(\d+)_(\d+)", shot)
+    si = int(m.group(1))
+    files = data["image_files"][si - 1]
+    keep = [f for f in files if Path(f).stem != shot]
+    if not keep:
+        raise SystemExit(f"{shot} é a única tomada da seção {si}; não dá para tirar.")
+    data["image_files"][si - 1] = keep
+    cred = vdir / "images" / "credits.csv"
+    rows = list(csv.reader(cred.open(encoding="utf-8")))
+    with open(cred, "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows([r for r in rows if not r or Path(r[0]).stem != shot])
 
 
 def refetch_one(channel: Channel, data: dict, vdir: Path, shot: str, query: str | None = None,
@@ -781,7 +823,19 @@ def refetch_one(channel: Channel, data: dict, vdir: Path, shot: str, query: str 
     library = archive.Library(data.get("archive_searches") or [q]) if src == "archive_video" else None
     if library:
         _seed_library(library, out_dir, skip=shot)
-    found = find(q, src, used, _scene(sec, vi), data.get("topic", ""), library)
+    hashes = []
+    for f in data["image_files"]:
+        for n in f:
+            fp = out_dir / n
+            if fp.suffix == ".jpg" and fp.stem != shot and fp.exists():
+                hashes.append(dhash(Image.open(fp)))
+    found = None
+    for _ in range(4):  # a mesma foto com outro nome não serve
+        found = find(q, src, used, _scene(sec, vi), data.get("topic", ""), library)
+        if not found or found[0].get("kind") == "video" or not same_photo(Image.open(io.BytesIO(found[1])), hashes):
+            break
+        used |= {found[0]["url"], _key(found[0])}
+        found = None
     if not found:
         raise SystemExit(f"Nada novo encontrado para '{q}'. Tente outra busca com --query.")
     hit, raw = found
@@ -805,5 +859,10 @@ def refetch_one(channel: Channel, data: dict, vdir: Path, shot: str, query: str 
         wr = csv.writer(f)
         wr.writerow(header)
         wr.writerows(rows)
-    data["image_files"][si - 1][vi - 1] = target.name
+    files = data["image_files"][si - 1]
+    pos = next((i for i, f in enumerate(files) if Path(f).stem == shot), None)
+    if pos is None:  # tomada nova (ou retirada antes): entra no fim da seção
+        files.append(target.name)
+    else:
+        files[pos] = target.name
     return target

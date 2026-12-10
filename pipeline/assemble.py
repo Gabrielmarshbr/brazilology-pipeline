@@ -138,10 +138,18 @@ def make_clip(img: Path, seconds: float, out: Path, channel: Channel, kind: str,
     return out
 
 
+def _src_tag(img: Path) -> str:
+    return f"{img.resolve()}|{img.stat().st_mtime_ns}"
+
+
 def _reusable(out: Path, img: Path, seconds: float) -> bool:
     """Reaproveita o clipe se ele é mais novo que a imagem e tem a mesma duração (render rápido
     depois de trocar só algumas imagens)."""
     if not out.exists() or out.stat().st_mtime < img.stat().st_mtime:
+        return False
+    # o clipe guarda qual imagem o gerou: mudar a ordem das tomadas não pode trazer o clipe de outra
+    src = out.with_suffix(".src")
+    if not src.exists() or src.read_text(encoding="utf-8") != _src_tag(img):
         return False
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                         str(out)], capture_output=True, text=True)
@@ -180,6 +188,7 @@ def build_video(channel: Channel, images: list[list[Path]], durations: list[floa
                 clip_paths.append(out)  # clipe já feito com esta imagem e esta duração
                 continue
             make_clip(img, per, out, channel, kind, zoom=zoom, fade_in=fin, fade_out=fout)
+            out.with_suffix(".src").write_text(_src_tag(img), encoding="utf-8")
             clip_paths.append(out)
 
     listfile = clips_dir / "list.txt"

@@ -168,6 +168,10 @@ def cmd_reshot(a, ch):
     """Troca uma tomada só. Depois rode: python run.py render <slug> (os outros clipes são reaproveitados)."""
     data, vdir = _load(a.slug)
     for shot in a.shots:
+        if a.drop:
+            images.drop_shot(data, vdir, shot)
+            print(f"{shot}: tomada retirada")
+            continue
         t = images.refetch_one(ch, data, vdir, shot, a.query, a.source)
         print(f"{shot}: nova tomada {t.name}")
     _save(data, vdir)
@@ -208,6 +212,7 @@ def main():
     r.add_argument("shots", nargs="+")
     r.add_argument("--query", help="nova busca para a tomada")
     r.add_argument("--source", help="novo tipo: wikimedia, video, archive_video, stock")
+    r.add_argument("--drop", action="store_true", help="tira a tomada (as outras da seção ficam mais longas)")
     sub.add_parser("list")
     a = p.parse_args()
     ch = load_channel(a.channel)

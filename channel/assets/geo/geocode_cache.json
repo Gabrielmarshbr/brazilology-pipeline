@@ -60,5 +60,34 @@
  "Para, Brazil": [
   -52.8973006,
   -4.7493933
+ ],
+ "Lisbon, Portugal": [
+  -9.1365919,
+  38.7077507
+ ],
+ "Rio de Janeiro, Brazil": [
+  -43.463841,
+  -22.9381535
+ ],
+ "Goa, India": [
+  74.0855134,
+  15.3004543
+ ],
+ "Salvador, Bahia, Brazil": [
+  -38.4812772,
+  -12.9822499
+ ],
+ "Sao Paulo, Brazil": [
+  -46.6333824,
+  -23.5506507
+ ],
+ "Ilha da Queimada Grande, Sao Paulo, Brazil": [
+  -46.6760281,
+  -24.4843823
+ ],
+ "Port of Santos, Sao Paulo, Brazil": null,
+ "Itanhaem, Sao Paulo, Brazil": [
+  -46.7896229,
+  -24.1833421
  ]
 }

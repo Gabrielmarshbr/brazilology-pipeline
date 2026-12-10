@@ -51,6 +51,11 @@ SCHEMA_HINT = {
 
 VISUAL_RULES = """- VISUALS (a professional documentary: every shot shows THIS story, never generic filler):
   - One visual per ~20 words of narration (a new shot every ~8 seconds), in the order things are said.
+  - THE HOOK (section 1) decides whether the viewer stays: one visual per ~12 words (fast cuts),
+    the single most striking real footage of the story first (archive film or real video of the place,
+    never a graphic or a portrait as the very first shot), every shot a different image, and each
+    shot a different subject (no two photos of the same building or person in the hook).
+  - Never plan the same image twice in the video: every visual needs its own distinct query.
   - "archive_video": real historical film of the story's people, places and events. Searched in
     public-domain archives (U.S. National Archives, Ford Motor Company films, newsreels). Use it a lot
     for anything before ~1970 that was likely filmed.
@@ -223,6 +228,18 @@ def plan_problems(sections: list[dict]) -> list[str]:
     stock = sum(v.get("source") == "video" for v in vis) / n
     if stock > 0.35:
         probs.append(f"vídeo de banco em {stock:.0%} das tomadas (máximo 25%)")
+    queries = [v.get("query", "").strip().lower() for v in vis if v.get("source") not in GRAPHICS]
+    dups = sorted({q for q in queries if q and queries.count(q) > 1})
+    if dups:
+        probs.append(f"a mesma busca em mais de uma tomada: {', '.join(dups[:4])}")
+    if sections:
+        hook = sections[0]
+        hv = hook.get("visuals", [])
+        words = len(hook.get("narration", "").split())
+        if hv and hv[0].get("source") in GRAPHICS:
+            probs.append("o gancho começa com gráfico (a 1ª tomada deve ser imagem real forte)")
+        if words and len(hv) < words / 15:
+            probs.append(f"gancho com {len(hv)} tomadas para {words} palavras (meta: 1 a cada ~12)")
     return probs
 
 

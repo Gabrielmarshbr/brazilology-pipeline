@@ -57,6 +57,14 @@
         {
           "source": "video",
           "query": "Lencois Maranhenses lagoon swimming"
+        },
+        {
+          "source": "video",
+          "query": "Lencois Maranhenses aerial drone"
+        },
+        {
+          "source": "wikimedia",
+          "query": "Lençóis Maranhenses Lagoa Bonita"
         }
       ]
     },
@@ -497,9 +505,11 @@
     [
       "s01_1.mp4",
       "s01_2.jpg",
+      "s01_7.jpg",
       "s01_3.gfx.json",
       "s01_4.jpg",
       "s01_5.jpg",
+      "s01_8.jpg",
       "s01_6.jpg"
     ],
     [

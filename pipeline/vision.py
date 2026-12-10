@@ -80,6 +80,11 @@ def ask(images: list, prompt: str) -> dict | None:
     return None
 
 
+def available() -> bool:
+    """False quando a cota diária do Gemini acabou: as escolhas deixam de ser checadas."""
+    return not _disabled
+
+
 def pick(cands: list[dict], query: str, scene: str, topic: str) -> dict | None:
     """Devolve o candidato que mostra de fato o que a narração diz, ou None se nenhum servir.
     Imagens genéricas (uma floresta qualquer, um pôr do sol) são recusadas: nota mínima 4 de 5
@@ -107,7 +112,8 @@ talking about? Rate its fit:
 2 or 1 = wrong: another country's famous landmark, another meaning of the word (medical gloves for
 "latex", a houseplant for a rubber plantation), cartoon/fantasy/CGI art, big text or logos on screen,
 collages or multi-panel figures (panels labelled A, B, C), charts, diagrams or scientific figures,
-scanned documents, letters or pages of text (a letter that merely mentions the person is NOT a photo of them).
+scanned documents, letters or pages of text (a letter that merely mentions the person is NOT a photo of them),
+false-colour satellite or remote-sensing images.
 Reply JSON: {{"best": <candidate number>, "fit": <1-5>, "why": "<short reason>"}}"""
     ans = ask(imgs, prompt)
     if ans is None:
