@@ -7,6 +7,7 @@ Uso (no terminal, dentro da pasta do projeto):
   python run.py build <slug>          # narração, imagens, legendas, vídeo e cortes
   python run.py images <slug>         # só busca as imagens de novo
   python run.py render <slug>         # só remonta o vídeo (depois de trocar imagens à mão)
+  python run.py visuals <slug>        # refaz o plano de tomadas (arquivo, fotos, gráficos) sem mexer no texto
   python run.py list                  # mostra os vídeos e o status de cada um
 """
 from __future__ import annotations
@@ -16,7 +17,7 @@ import json
 import sys
 import time
 
-from pipeline import assemble, images, music, publish, script, shorts, subtitles, tts
+from pipeline import assemble, images, music, publish, script, shorts, subtitles, thumbnail, tts
 from pipeline.config import ROOT, load_channel, video_dir
 
 
@@ -48,7 +49,8 @@ def cmd_approve(a, ch):
 
 def _images(ch, data, vdir):
     print("Buscando imagens...")
-    imgs = images.fetch(ch, data["sections"], vdir / "images", data.get("topic", ""))
+    imgs = images.fetch(ch, data["sections"], vdir / "images", data.get("topic", ""),
+                        data.get("archive_searches"))
     data["image_files"] = [[p.name for p in s] for s in imgs]
     _save(data, vdir)
     prompts = vdir / "images" / "ai" / "PROMPTS.txt"
@@ -66,6 +68,9 @@ def _music_bed(ch, data, vdir):
     mood = data.get("music_mood") or ch.get("music", {}).get("default_mood", "documentary")
     print(f"Preparando a trilha (clima: {mood})...")
     data["music"] = music.make_bed(mood, vdir.name, sum(data["durations"]), bed)
+    if data["music"]:
+        d = data["durations"]
+        music.add_whooshes(bed, [sum(d[:i]) for i in range(1, len(d))])
     if data["music"]:
         print("  Faixas: " + ", ".join(data["music"]))
     _save(data, vdir)
@@ -91,11 +96,25 @@ def cmd_music(a, ch):
     print(f"Créditos da música já estão em: {txt}")
 
 
+def cmd_visuals(a, ch):
+    """Refaz o plano de tomadas (arquivo, fotos reais, gráficos) sem mexer no texto."""
+    from collections import Counter
+    data, vdir = _load(a.slug)
+    script.replan_visuals(ch, data)
+    _save(data, vdir)
+    script.write_review(vdir, data)
+    vis = [v for s in data["sections"] for v in s["visuals"]]
+    count = Counter(v["source"] for v in vis)
+    print(f"{len(vis)} tomadas: " + ", ".join(f"{k} {n}" for k, n in count.most_common()))
+    print(f"Confira os gráficos no fim do script.md. Depois rode: python run.py images {a.slug}"
+          f"  e  python run.py render {a.slug}")
+
+
 def _render(ch, data, vdir):
     durations = data["durations"]
     imgs = [[vdir / "images" / n for n in s] for s in data["image_files"]]
     print("Gerando legendas...")
-    subs = subtitles.build_ass(ch, data["sections"], durations, vdir / "subs.ass")
+    subs = subtitles.build_ass(ch, data["sections"], durations, vdir / "subs.ass", vdir / "audio")
     _music_bed(ch, data, vdir)
     print("Montando o vídeo (pode levar de 10 a 30 minutos)...")
     final = assemble.build_video(ch, imgs, durations, vdir, vdir / "narration.wav", subs)
@@ -104,7 +123,14 @@ def _render(ch, data, vdir):
     data["status"] = "rendered"
     _save(data, vdir)
     txt = publish.build(ch, data, vdir)
+    try:
+        thumbs = thumbnail.build(data, vdir)
+    except Exception as e:  # miniatura é um extra: não derruba o vídeo
+        thumbs = []
+        print(f"  Não consegui gerar as miniaturas: {e}")
     print(f"\nPronto! Vídeo: {final}")
+    for t_ in thumbs:
+        print(f"Miniatura: {t_}")
     for o in outs:
         print(f"Corte: {o}")
     print(f"Texto para publicar (título, descrição, capítulos, afiliados, créditos): {txt}")
@@ -158,7 +184,7 @@ def main():
     n.add_argument("--format", default="The Untold Story")
     n.add_argument("--notes", help="instruções extras para o roteiro")
     n.add_argument("--slug", help="nome da pasta do vídeo")
-    for name in ("approve", "images", "render"):
+    for name in ("approve", "images", "render", "visuals"):
         sub.add_parser(name).add_argument("slug")
     b = sub.add_parser("build")
     b.add_argument("slug")
@@ -170,7 +196,7 @@ def main():
     a = p.parse_args()
     ch = load_channel(a.channel)
     {"new": cmd_new, "approve": cmd_approve, "build": cmd_build, "images": cmd_images,
-     "render": cmd_render, "music": cmd_music, "list": cmd_list}[a.cmd](a, ch)
+     "render": cmd_render, "music": cmd_music, "visuals": cmd_visuals, "list": cmd_list}[a.cmd](a, ch)
 
 
 if __name__ == "__main__":

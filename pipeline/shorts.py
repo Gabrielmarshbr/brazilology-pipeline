@@ -30,7 +30,7 @@ def make_shorts(channel: Channel, sections: list[dict], durations: list[float],
 
     silent = (vdir / "video_silent.mp4").resolve()
     narration = (vdir / "narration.wav").resolve()
-    evs = events(sections, durations, max_words=4)
+    evs = events(sections, durations, max_words=4, timing_dir=vdir / "audio")
     outs = []
     for n, i in enumerate(picks, 1):
         start, length, j = starts[i], durations[i], i + 1

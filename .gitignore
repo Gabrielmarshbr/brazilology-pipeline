@@ -12,3 +12,7 @@ videos/*/*.wav
 videos/*/*.ass
 videos/*/*.log
 music/library/
+cache/
+videos/**/*.mp4
+videos/*/images*/
+videos/*/versao_*/images/

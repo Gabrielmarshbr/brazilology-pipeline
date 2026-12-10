@@ -123,3 +123,34 @@ def mix_filter(voice: str, music: str, volume: float) -> str:
             f"{voice}asplit=2[v1][v2];"
             f"[m][v2]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=600[duck];"
             f"[v1][duck]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,{LOUDNORM}[a]")
+
+
+def _whoosh() -> Path:
+    """Gera (uma vez) um 'whoosh' curto a partir de ruído filtrado: sem licença, sem download."""
+    out = ROOT / "music" / "library" / "whoosh.wav"
+    if not out.exists():
+        out.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                        "anoisesrc=d=1.4:c=pink:a=0.9:r=44100",
+                        "-af", "highpass=f=250,lowpass=f=2800,afade=t=in:d=1.0:curve=exp,"
+                               "afade=t=out:st=1.0:d=0.4,volume=2.5,alimiter=limit=0.9",
+                        "-ac", "2", str(out)], check=True)
+    return out
+
+
+def add_whooshes(bed: Path, times: list[float]) -> None:
+    """Coloca um whoosh em cada troca de capítulo (o pico cai exatamente na troca)."""
+    if not times or not bed.exists():
+        return
+    w = _whoosh()
+    tmp = bed.with_name("music_bed_tmp.wav")
+    n = len(times)
+    chain = f"[1:a]asplit={n}" + "".join(f"[w{i}]" for i in range(n)) + ";"
+    for i, t in enumerate(times):
+        ms = max(int((t - 1.0) * 1000), 0)
+        chain += f"[w{i}]adelay={ms}|{ms}[d{i}];"
+    chain += "[0:a]" + "".join(f"[d{i}]" for i in range(n)) + \
+             f"amix=inputs={n + 1}:duration=first:normalize=0,alimiter=limit=0.95[out]"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(bed), "-i", str(w),
+                    "-filter_complex", chain, "-map", "[out]", str(tmp)], check=True)
+    tmp.replace(bed)

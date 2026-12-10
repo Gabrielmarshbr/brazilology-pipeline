@@ -1,6 +1,7 @@
 """Etapa 5: monta o vídeo longo com FFmpeg.
 
-Cada imagem vira um clipe com zoom ou deslocamento suave (efeito Ken Burns).
+Cada imagem vira um clipe com zoom ou deslocamento suave (efeito Ken Burns); cada gráfico
+(sXX_Y.gfx.json) é desenhado por pipeline/graphics.py.
 Depois junta os clipes, a narração, a trilha automática (pipeline/music.py) e as legendas.
 """
 from __future__ import annotations
@@ -65,17 +66,56 @@ def _motion(kind: str, zoom: float, frames: int) -> str:
     return f"z='{z}':x='{x}':y='{y}'"
 
 
+def _fades(fin: float, fout: float, frames: int, fps: int) -> str:
+    """Descida rápida ao preto nas trocas de capítulo."""
+    s = ""
+    if fin:
+        s += f",fade=t=in:st=0:d={fin}"
+    if fout:
+        s += f",fade=t=out:st={max(frames / fps - fout, 0):.3f}:d={fout}"
+    return s
+
+
+# fotos largas: sem "descer" a imagem (cortaria cabeças); fotos inteiras: só aproximar/afastar de leve
+WIDE_KINDS = ["in", "out", "pan_r", "pan_l", "tilt_u", "in_tl", "in_tr", "diag"]
+CONTAINED_KINDS = ["in", "out"]
+
+
+def framing(img: Path) -> str:
+    """'video', 'contained' (foto inteira sobre fundo desfocado) ou 'wide' (foto que ocupa a tela)."""
+    if img.suffix.lower() in (".mp4", ".webm", ".mov", ".json"):
+        return "video"
+    from PIL import Image, ImageFilter, ImageStat
+    im = Image.open(img)
+    tag = (im.info.get("comment") or b"").decode(errors="ignore")
+    if tag in ("contained", "wide"):
+        return tag
+    # imagens antigas sem a marca: faixas laterais muito lisas e escuras = fundo desfocado
+    g = im.convert("L").resize((480, 270))
+    edges = g.filter(ImageFilter.FIND_EDGES)
+    side = ImageStat.Stat(edges.crop((0, 0, 14, 270))).mean[0] + ImageStat.Stat(edges.crop((466, 0, 480, 270))).mean[0]
+    mid = ImageStat.Stat(edges.crop((160, 0, 320, 270))).mean[0] * 2
+    return "contained" if side < 0.15 * mid and ImageStat.Stat(g.crop((0, 0, 14, 270))).mean[0] < 110 else "wide"
+
+
 def make_clip(img: Path, seconds: float, out: Path, channel: Channel, kind: str,
-              zoom: float | None = None) -> Path:
+              zoom: float | None = None, fade_in: float = 0, fade_out: float = 0) -> Path:
     v = channel["visual"]
     fps, w, h = v["fps"], v["width"], v["height"]
     frames = max(int(round(seconds * fps)), 1)
     zoom = zoom or v["zoom"]
+    if img.suffix.lower() == ".json":
+        # gráfico do canal (mapa, linha do tempo, número, citação): desenhado na duração exata
+        import json
+        from . import graphics
+        spec = json.loads(img.read_text(encoding="utf-8"))
+        graphics.render(spec, frames / fps, out, w, h, fps, fade_in=fade_in, fade_out=fade_out)
+        return out
     if img.suffix.lower() in (".mp4", ".webm", ".mov"):
         # vídeo: corta no tempo da cena, enquadra em 16:9, sem som (a trilha é a narração + música);
         # se o vídeo for mais curto que a cena, ele repete
         vf = (f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},"
-              f"fps={fps},format=yuv420p")
+              f"fps={fps},format=yuv420p{_fades(fade_in, fade_out, frames, fps)}")
         # filme longo (arquivo histórico): começa a 20% da duração, pulando cartelas de título
         total = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                       "-of", "csv=p=0", str(img)], capture_output=True, text=True
@@ -90,12 +130,25 @@ def make_clip(img: Path, seconds: float, out: Path, channel: Channel, kind: str,
         # imagem bem maior que a tela antes do zoom: elimina o tremido do efeito
         f"scale={w * 3}:-2:flags=lanczos,"
         f"zoompan={_motion(kind, zoom, frames)}:d={frames}:s={w}x{h}:fps={fps},"
-        f"format=yuv420p"
+        f"format=yuv420p{_fades(fade_in, fade_out, frames, fps)}"
     )
     _run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(img), "-vf", vf,
           "-frames:v", str(frames), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
           "-r", str(fps), str(out)])
     return out
+
+
+def _reusable(out: Path, img: Path, seconds: float) -> bool:
+    """Reaproveita o clipe se ele é mais novo que a imagem e tem a mesma duração (render rápido
+    depois de trocar só algumas imagens)."""
+    if not out.exists() or out.stat().st_mtime < img.stat().st_mtime:
+        return False
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                        str(out)], capture_output=True, text=True)
+    try:
+        return abs(float(r.stdout.strip()) - seconds) < 0.05
+    except ValueError:
+        return False
 
 
 def build_video(channel: Channel, images: list[list[Path]], durations: list[float],
@@ -113,10 +166,20 @@ def build_video(channel: Channel, images: list[list[Path]], durations: list[floa
         per = dur / n
         for ii, img in enumerate(imgs, 1):
             out = clips_dir / f"s{si:02d}_{ii}.mp4"
-            # movimento diferente do anterior e intensidade variada (6% a 16% de zoom)
-            kind = rnd.choice([k for k in KINDS if k != last])
+            # movimento diferente do anterior e intensidade variada, sem tirar nada da tela
+            fr = framing(img)
+            if fr == "contained":
+                kind, zoom = rnd.choice(CONTAINED_KINDS), round(rnd.uniform(1.03, 1.05), 3)
+            else:
+                kind = rnd.choice([k for k in WIDE_KINDS if k != last])
+                zoom = round(rnd.uniform(1.06, 1.12), 3)
             last = kind
-            make_clip(img, per, out, channel, kind, zoom=round(rnd.uniform(1.06, 1.16), 3))
+            fin = 0.3 if ii == 1 and si > 1 else 0
+            fout = 0.3 if ii == len(imgs) and si < len(images) else 0
+            if _reusable(out, img, per):
+                clip_paths.append(out)  # clipe já feito com esta imagem e esta duração
+                continue
+            make_clip(img, per, out, channel, kind, zoom=zoom, fade_in=fin, fade_out=fout)
             clip_paths.append(out)
 
     listfile = clips_dir / "list.txt"
@@ -135,7 +198,9 @@ def build_video(channel: Channel, images: list[list[Path]], durations: list[floa
     else:
         cmd += ["-filter_complex", f"[1:a]{LOUDNORM}[a]", "-map", "0:v", "-map", "[a]"]
     # legendas com caminho relativo (evita problemas com C:\ no Windows)
-    cmd += ["-vf", f"ass={subs.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+    # cor uniforme para fontes diferentes + vinheta leve, depois as legendas
+    grade = "eq=contrast=1.06:saturation=1.08:gamma=0.98,vignette=angle=PI/5"
+    cmd += ["-vf", f"{grade},ass={subs.name}", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
             "-c:a", "aac", "-b:a", "192k", "-shortest", final.name]
     _run(cmd, cwd=vdir)
     return final

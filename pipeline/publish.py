@@ -71,6 +71,9 @@ def build(channel: Channel, data: dict, vdir: Path) -> Path:
                     out.append(f"- {r['title']} by {r['author']} ({r['license']}, {r['source']}) {r['page']}")
             out.append("")
 
+    if any(v.get("source") == "map" for sec in data["sections"] for v in sec.get("visuals", [])):
+        out += ["Maps: Natural Earth (public domain); place locations © OpenStreetMap contributors (ODbL).", ""]
+
     if data.get("music"):
         from .music import credit_lines
         out.append("Music:")

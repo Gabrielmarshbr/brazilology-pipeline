@@ -5,6 +5,7 @@ Gera um WAV por seção em videos/<slug>/audio/ e devolve a duração de cada um
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -29,8 +30,21 @@ def _kokoro(texts: list[str], voice: str, speed: float, out_dir: Path) -> list[P
     pipe = KPipeline(lang_code="b" if voice.startswith("b") else "a")
     paths = []
     for i, text in enumerate(texts, 1):
-        chunks = [audio for _, _, audio in pipe(text, voice=voice, speed=speed)]
-        audio = np.concatenate([np.asarray(c) for c in chunks]) if chunks else np.zeros(1)
+        chunks, chars, times, pos, offset = [], [], [], 0, 0.0
+        for res in pipe(text, voice=voice, speed=speed):
+            a = np.asarray(res.audio) if res.audio is not None else np.zeros(1)
+            for tok in res.tokens or []:
+                # posição (em letras) e instante em que cada palavra começa: as legendas usam isso
+                if tok.start_ts is not None:
+                    chars.append(pos)
+                    times.append(offset + tok.start_ts)
+                pos += len(tok.text) + len(tok.whitespace or "")
+            pos += 1
+            offset += len(a) / SAMPLE_RATE
+            chunks.append(a)
+        audio = np.concatenate(chunks) if chunks else np.zeros(1)
+        (out_dir / f"{i:02d}.json").write_text(json.dumps(
+            {"chars": chars, "times": [round(x, 3) for x in times], "total": pos, "end": round(offset, 3)}))
         pause = np.zeros(int(SAMPLE_RATE * 0.35), dtype=audio.dtype)  # respiro entre seções
         p = out_dir / f"{i:02d}.wav"
         sf.write(p, np.concatenate([audio, pause]), SAMPLE_RATE)

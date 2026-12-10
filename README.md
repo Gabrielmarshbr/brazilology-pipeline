@@ -3,8 +3,10 @@
 Transforma um tema em um vídeo longo pronto para o YouTube e em cortes verticais para Shorts, TikTok e Reels. Tudo com ferramentas gratuitas, rodando no seu notebook com Windows.
 
 ```
-tema → roteiro (Gemini) → VOCÊ REVISA → narração (Kokoro) → imagens (Wikimedia/Openverse/Pixabay)
-     → legendas → vídeo 1080p com zoom suave → 3 cortes verticais
+tema → roteiro (Gemini) → VOCÊ REVISA → narração (Kokoro) → tomadas: filme de arquivo real
+     (Internet Archive), fotos reais (Wikimedia/Openverse/Pixabay), gráficos animados do canal
+     (mapa, linha do tempo, número, citação), tudo conferido pelo Gemini → legendas no tempo da voz
+     → vídeo 1080p (capítulos, transições, cor uniforme, música) → 3 cortes verticais + 3 miniaturas
 ```
 
 Seu trabalho por vídeo: revisar o roteiro (5 a 10 min), gerar as imagens de IA que faltarem (se houver), fazer a miniatura no Canva e publicar.
@@ -63,6 +65,8 @@ O resultado fica em `videos/<slug>/`:
 - `final.mp4`: o vídeo longo
 - `shorts/short_01.mp4` a `short_03.mp4`: os cortes verticais
 - `images/credits.csv`: créditos das imagens, para colar na descrição
+- `images/contact_sheet.jpg`: todas as tomadas numa folha só, para conferir
+- `thumbnails/thumb_1.jpg` a `thumb_3.jpg`: três opções de miniatura (use direto ou como base no Canva)
 
 Um vídeo de 10 minutos leva de 15 a 40 minutos no notebook. Pode deixar rodando.
 
@@ -73,6 +77,13 @@ python run.py images <slug>
 python run.py render <slug>
 ```
 Enquanto você não gerar, o fluxo usa uma foto parecida ou um cartão com as cores do canal.
+
+**Tomadas:** uma troca de cena a cada ~8 s, sempre mostrando a história do vídeo, nunca enchimento genérico.
+- **Filme de arquivo** (`archive_video`): filmes em domínio público do Internet Archive (Arquivo Nacional dos EUA, coleção de filmes da Ford, cinejornais da Universal, Prelinger). O Gemini descreve cada cena dos filmes uma vez (cache em `cache/archive/`) e escolhe o trecho que mostra o que a narração diz. A primeira vez que um tema usa um filme demora alguns minutos.
+- **Gráficos do canal** (20 a 30% das tomadas): `map` (mapa animado com rota, dados do Natural Earth e do OpenStreetMap), `timeline` (linha do tempo; com um evento só vira um cartão de data), `stat` (número em destaque) e `quote` (citação). Aparecem no fim do `script.md` para você conferir: tudo que está na tela precisa estar certo.
+- **Fotos e vídeo de banco:** o Gemini dá nota de 1 a 5 a cada candidato e só aceita 4 ou mais (`VISION_MIN_FIT` no `.env`). Se nada servir, repete uma foto real da mesma seção, com outro movimento. Para refazer só o plano de tomadas de um roteiro já pronto: `python run.py visuals <slug>`, depois `images` e `render`.
+
+**Edição automática:** fotos em pé, quadradas e documentos aparecem inteiras sobre um fundo desfocado e só recebem uma aproximação leve, sem nada sair da tela. As fotos largas ganham 8 movimentos de câmera variados e suaves. Cada capítulo começa com o título no canto da tela e um "whoosh" sutil. Fotos e vídeos de fontes diferentes recebem o mesmo tratamento de cor. As legendas seguem o instante real de cada palavra da narração.
 
 **5. Trocar uma imagem que ficou ruim**
 Substitua o arquivo em `videos/<slug>/images/` (mesmo nome) e rode `python run.py render <slug>`.

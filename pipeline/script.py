@@ -23,13 +23,20 @@ SCHEMA_HINT = {
             "narration": "the exact words the narrator says (100-180 words)",
             "visuals": [
                 {
-                    "source": "wikimedia | stock | video | archive_video | ai",
-                    "query": "2-4 English search words, proper noun first (e.g. 'Fordlandia water tower', 'Tapajos river'); no words like historic, photo, view, style. Full image prompt only when source is ai",
+                    "source": "archive_video | wikimedia | map | timeline | stat | quote | video | stock | ai",
+                    "query": "2-5 English words naming exactly what is on screen, proper noun first (e.g. 'Fordlandia water tower', 'Henry Ford portrait', 'Ford rubber plantation workers'). No words like historic, photo, view, style. For graphics, a short description. Full image prompt only when source is ai",
+                    "places": "map only: 1-4 real places in route order, geocodable, e.g. ['Dearborn, Michigan, USA', 'Fordlandia, Para, Brazil']",
+                    "events": "timeline only: 2-5 items [{'year': '1928', 'label': 'max 5 words'}]",
+                    "value": "stat only: the number as said, e.g. '$20 million'",
+                    "label": "stat only: max 8 words explaining the number",
+                    "text": "quote only: the exact quote (max 30 words)",
+                    "by": "quote only: who said it, and the year if known",
                 }
             ],
             "short_candidate": "true if this section works alone as a 30-58 s vertical clip",
         }
     ],
+    "archive_searches": ["3-6 short searches (2-3 words) to find real historical film of this story in public-domain archives (U.S. National Archives, newsreels), e.g. 'Ford Brazil', 'rubber plantation', 'Amazon river 1930'"],
     "sources": [{"title": "source name", "url": "link"}],
     "affiliate_products": [
         {
@@ -40,6 +47,25 @@ SCHEMA_HINT = {
     ],
     "fact_check": ["each specific fact, date or number stated, one per line, to verify"],
 }
+
+
+VISUAL_RULES = """- VISUALS (a professional documentary: every shot shows THIS story, never generic filler):
+  - One visual per ~20 words of narration (a new shot every ~8 seconds), in the order things are said.
+  - "archive_video": real historical film of the story's people, places and events. Searched in
+    public-domain archives (U.S. National Archives, Ford Motor Company films, newsreels). Use it a lot
+    for anything before ~1970 that was likely filmed.
+  - "wikimedia": real photos of the specific people, places, buildings, objects and documents named.
+  - Graphics, drawn by the channel (always on topic). Use them for about 20-30% of all visuals,
+    at least one "map" per video, never two graphics in a row:
+    "map" whenever a place or a journey matters (fill "places");
+    "timeline" when the narration moves through dates (fill "events"; one event = a date card);
+    "stat" when the narration says a striking number (fill "value" and "label");
+    "quote" when the narration quotes a real person (fill "text" and "by").
+    Graphics show ONLY facts the narration itself states.
+  - "video": modern stock footage, only when it shows the actual place or thing named (e.g.
+    "Tapajos river aerial", "rubber tapping latex"). Never mood filler (random jungle, clouds,
+    sunsets, crowds). At most 25% of all visuals.
+  - "stock": a modern photo of the specific thing; "ai": only historical scenes never photographed."""
 
 
 def build_prompt(channel: Channel, topic: str, theme: str, fmt: str, notes: str) -> str:
@@ -60,12 +86,7 @@ TASK: write the full script for a long video.
 - Format: {fmt}
 - Extra notes from the creator: {notes or 'none'}
 - Length: about {channel['target_words']} words of narration in total, split into {lo} to {hi} sections.
-- Use "video" (free stock footage) for 3 to 6 visuals of moving nature or places: rivers, forests,
-  waves, cities, animals. Use "archive_video" only when real historical film of that exact subject is
-  likely to exist (e.g. "Ford assembly line"). People, documents and specific historical moments stay photos.
-- Each section gets 2 to 4 visuals. Prefer "wikimedia" for historical photos, maps, documents and
-  paintings; "stock" for modern places, nature, food and city photos; "ai" only for historical scenes
-  that were never photographed.
+{VISUAL_RULES}
 - HOOK (first section, 80-120 words): the first two sentences must say the main keyword and the most
   surprising fact of the story. No slow scene-setting, no geography first, no "Welcome to the channel".
   Open 2 or 3 loops (questions or teased facts) that the video pays off later.
@@ -138,7 +159,8 @@ def _ensure_length(client, config, channel: Channel, data: dict, rounds: int = 2
 - Keep {lo} to {hi} sections; you may add sections where the story has more to tell.
 - Add concrete, verifiable details (names, places, dates, numbers) and a new question or twist
   every 60-90 seconds. Do not invent facts; mark uncertainty ("historians believe...").
-- Every section needs 2 to 4 visuals. Add any new specific facts to fact_check.
+- Every section needs one visual per ~20 words of narration, following the same visual types.
+  Add any new specific facts to fact_check.
 - Return ONLY the full expanded JSON.
 
 {json.dumps(data, ensure_ascii=False)}"""
@@ -180,6 +202,89 @@ def generate(channel: Channel, topic: str, theme: str, fmt: str, notes: str = ""
     return out
 
 
+
+
+
+GRAPHICS = ("map", "timeline", "stat", "quote")
+
+
+def plan_problems(sections: list[dict]) -> list[str]:
+    """Confere o plano de tomadas: gráficos completos, pelo menos um mapa, proporções."""
+    from .graphics import validate
+    vis = [v for s in sections for v in s.get("visuals", [])]
+    n = max(len(vis), 1)
+    probs = [f"{v.get('source')}: {validate(v)}" for v in vis
+             if v.get("source") in GRAPHICS and validate(v)]
+    if not any(v.get("source") == "map" for v in vis):
+        probs.append("nenhum mapa")
+    g = sum(v.get("source") in GRAPHICS for v in vis) / n
+    if not 0.12 <= g <= 0.40:
+        probs.append(f"gráficos em {g:.0%} das tomadas (meta 20-30%)")
+    stock = sum(v.get("source") == "video" for v in vis) / n
+    if stock > 0.35:
+        probs.append(f"vídeo de banco em {stock:.0%} das tomadas (máximo 25%)")
+    return probs
+
+
+def replan_visuals(channel: Channel, data: dict) -> dict:
+    """Refaz só as tomadas (visuals) de um roteiro pronto, sem mexer na narração.
+    As fotos reais que já estavam no roteiro são oferecidas para reaproveitar."""
+    from google import genai
+    from google.genai import types
+
+    client = genai.Client(api_key=env("GEMINI_API_KEY", required=True))
+    secs = [{"heading": s["heading"], "narration": s["narration"],
+             "current_photos": [{"source": v["source"], "query": v["query"]} for v in s.get("visuals", [])
+                                if v.get("source") in ("wikimedia", "ai")]}
+            for s in data["sections"]]
+    prompt = f"""You plan the visuals of a YouTube documentary about: {data.get('topic')}.
+For EACH section below, write the full list of visuals, in narration order.
+{VISUAL_RULES}
+- Reuse a section's current_photos (same source and query) where they fit, e.g. portraits.
+- Visual fields: {json.dumps(SCHEMA_HINT["sections"][0]["visuals"][0])}
+- Return ONLY JSON: {{"archive_searches": [...], "sections": [{{"visuals": [...]}}]}} with exactly
+  {len(secs)} sections, in the same order. archive_searches: {SCHEMA_HINT["archive_searches"][0]}
+
+{json.dumps(secs, ensure_ascii=False)}"""
+    config = types.GenerateContentConfig(response_mime_type="application/json", temperature=0.5)
+    best = None
+    for attempt in range(3):
+        ans = json.loads(_generate_with_fallback(client, prompt, config).text)
+        plan = ans.get("sections", [])
+        if len(plan) != len(data["sections"]):
+            print(f"  O plano veio com {len(plan)} seções em vez de {len(data['sections'])}. Pedindo de novo...")
+            continue
+        probs = plan_problems(plan)
+        if best is None or len(probs) < len(best[1]):
+            best = (ans, probs)
+        if not probs:
+            break
+        print(f"  Plano com problemas ({'; '.join(probs[:4])}). Pedindo de novo...")
+    if best is None:
+        raise SystemExit("O Gemini não devolveu um plano completo. Tente de novo mais tarde.")
+    ans, probs = best
+    if probs:
+        print(f"  Usando o melhor plano, com avisos: {'; '.join(probs[:6])}")
+    for s, p in zip(data["sections"], ans["sections"]):
+        s["visuals"] = [v for v in p.get("visuals", []) if v.get("query") or v.get("source") in GRAPHICS]
+    data["archive_searches"] = ans.get("archive_searches") or data.get("archive_searches", [])
+    return data
+
+
+def describe_visual(v: dict) -> str:
+    """Uma linha legível da tomada (para o script.md)."""
+    k = v.get("source")
+    if k == "map":
+        return f"mapa: {' → '.join(str(p if not isinstance(p, dict) else p.get('name')) for p in v.get('places', []))}"
+    if k == "timeline":
+        return "linha do tempo: " + " | ".join(f"{e.get('year')} {e.get('label', '')}" for e in v.get("events", []))
+    if k == "stat":
+        return f"número: {v.get('value')} ({v.get('label', '')})"
+    if k == "quote":
+        return f"citação: \"{v.get('text')}\" ({v.get('by', '')})"
+    return f"imagem ({k}): {v.get('query')}"
+
+
 def write_review(out: Path, data: dict) -> None:
     words = sum(len(s["narration"].split()) for s in data["sections"])
     lines = [
@@ -198,8 +303,12 @@ def write_review(out: Path, data: dict) -> None:
     for i, s in enumerate(data["sections"], 1):
         flag = " (bom para corte)" if s.get("short_candidate") else ""
         lines += ["", f"### {i}. {s['heading']}{flag}", "", s["narration"], ""]
-        lines += [f"> imagem ({v['source']}): {v['query']}" for v in s.get("visuals", [])]
+        lines += [f"> {describe_visual(v)}" for v in s.get("visuals", [])]
     lines += ["", "## Checar antes de aprovar", *[f"- [ ] {f}" for f in data.get("fact_check", [])]]
+    gfx = [describe_visual(v) for s in data["sections"] for v in s.get("visuals", []) if v.get("source") in GRAPHICS]
+    if gfx:
+        lines += ["", "## Gráficos (aparecem na tela: confira datas, números, nomes e citações)",
+                  *[f"- [ ] {g}" for g in gfx]]
     lines += ["", "## Fontes", *[f"- {x.get('title')} {x.get('url', '')}" for x in data.get("sources", [])]]
     lines += ["", "## Produtos de afiliado sugeridos",
               *[f"- {p.get('name')} (busca: {p.get('search')}) - {p.get('why', '')}"

@@ -3,6 +3,10 @@
 Ordem de busca para cada imagem pedida no roteiro:
   - source "wikimedia": Wikimedia Commons → Openverse → Pixabay
   - source "stock":     Pixabay → Openverse → Wikimedia Commons (fotos atuais)
+  - source "archive_video": filmes de arquivo em domínio público, cena escolhida pelo Gemini
+                        (pipeline/archive.py) → Wikimedia (vídeo) → foto histórica
+  - source "map" | "timeline" | "stat" | "quote": gráfico do canal (pipeline/graphics.py); aqui
+                        só gravamos sXX_Y.gfx.json e uma prévia; o vídeo é desenhado na montagem
   - source "ai":        procura um arquivo que você gerou (videos/<slug>/images/ai/sXX_Y.png);
                         se não houver, segue a ordem de "wikimedia" com o mesmo texto
 Cada busca tenta primeiro o texto limpo (sem "historic photo" e afins) e depois versões mais curtas.
@@ -16,6 +20,7 @@ Pixabay só entra se houver PIXABAY_API_KEY no .env.
 from __future__ import annotations
 
 import csv
+import json
 import subprocess
 import html
 import io
@@ -87,7 +92,8 @@ def proper_nouns(query: str) -> list[str]:
 
 
 AI_MARKERS = ("ai generated", "ai-generated", "generated", "ai art", "digital art", "midjourney",
-              "stable diffusion", "dall-e", "dalle", "3d render", "illustration")
+              "stable diffusion", "dall-e", "dalle", "3d render", "illustration",
+              "anime", "animated", "animation", "cartoon", "cgi", "render", "rendering")
 
 
 # homônimos que enganam a busca (ex.: um balé chamado "Fordlandia")
@@ -219,7 +225,7 @@ def _pixabay(query: str) -> list[dict]:
         tags = p.get("tags", "")
         out.append({"url": url, "source": "Pixabay", "title": tags[:120],
                     "author": p.get("user", ""), "license": "Pixabay Content License",
-                    "page": p.get("pageURL", ""), "text": tags})
+                    "page": p.get("pageURL", ""), "text": tags, "thumb": p.get("webformatURL")})
     return out
 
 
@@ -238,7 +244,7 @@ def _openverse(query: str) -> list[dict]:
         out.append({"url": url, "source": f"Openverse ({p.get('source', '')})",
                     "title": p.get("title", ""), "author": p.get("creator") or "unknown",
                     "license": lic_name, "page": p.get("foreign_landing_url") or url,
-                    "text": f"{p.get('title', '')} {tags}"})
+                    "text": f"{p.get('title', '')} {tags}", "thumb": p.get("thumbnail")})
     return out
 
 
@@ -262,7 +268,9 @@ def _pixabay_video(query: str) -> list[dict]:
         tags = p.get("tags", "")
         out.append({"url": best["url"], "source": "Pixabay (video)", "title": tags[:120],
                     "author": p.get("user", ""), "license": "Pixabay Content License",
-                    "page": p.get("pageURL", ""), "text": tags, "kind": "video", "ext": ".mp4"})
+                    "page": p.get("pageURL", ""), "text": tags, "kind": "video", "ext": ".mp4",
+                    "duration": p.get("duration") or 0,
+                    "thumb": ((p.get("videos") or {}).get("medium") or {}).get("thumbnail")})
     return out
 
 
@@ -270,7 +278,7 @@ def _wikimedia_video(query: str) -> list[dict]:
     """Filmes do Wikimedia Commons (muitos arquivos históricos em domínio público)."""
     params = {"action": "query", "format": "json", "generator": "search",
               "gsrsearch": f"{query} filetype:video", "gsrnamespace": 6, "gsrlimit": 10,
-              "prop": "imageinfo", "iiprop": "url|extmetadata|size"}
+              "prop": "imageinfo", "iiprop": "url|extmetadata|size", "iiurlwidth": 640}
     pages = (_get_json("https://commons.wikimedia.org/w/api.php", params).get("query") or {}).get("pages", {})
     out = []
     for page in sorted(pages.values(), key=lambda p: p.get("index", 99)):
@@ -288,7 +296,9 @@ def _wikimedia_video(query: str) -> list[dict]:
                     "author": _strip(meta.get("Artist", {}).get("value", "")) or "unknown",
                     "license": _strip(meta.get("LicenseShortName", {}).get("value", "")),
                     "page": info.get("descriptionurl", ""), "text": f"{title} {desc}",
-                    "kind": "video", "ext": Path(url).suffix.lower() or ".webm"})
+                    "kind": "video", "ext": Path(url).suffix.lower() or ".webm",
+                    "duration": info.get("duration") or 0,
+                    "thumb": (info.get("thumburl") or "").split("?")[0] or None})
     return out
 
 
@@ -315,19 +325,57 @@ def _taken(c: dict, used: set[str]) -> bool:
     return c["url"] in used or (len(_key(c)) > 10 and _key(c) in used)
 
 
-def find(query: str, src: str, used: set[str]) -> tuple[dict, bytes] | None:
-    """Melhor imagem relevante, ainda não usada e que baixou de fato. Para cada versão do texto
-    (da mais completa para a mais curta), tenta as fontes na ordem do tipo pedido."""
+# fontes de banco cujas etiquetas enganam: o Gemini confere a miniatura antes de aceitar
+VISION_ENGINES = {"pixabay", "pixabay_video", "openverse", "wikimedia_video"}
+
+
+def find(query: str, src: str, used: set[str], scene: str = "",
+         topic: str = "", library=None) -> tuple[dict, bytes | None] | None:
+    """Melhor resultado relevante e ainda não usado. Para cada versão do texto (da mais completa
+    para a mais curta), tenta as fontes na ordem do tipo pedido. Vídeos voltam sem os bytes
+    (quem chama recorta só o trecho necessário com grab_video)."""
+    from . import vision
+    if src == "archive_video" and library is not None and scene:
+        c = library.pick(query, scene, topic)
+        if c:
+            return c, None
     for q in variants(query):
         for name in SEARCH_ORDER.get(src, SEARCH_ORDER["wikimedia"]):
-            for c in ENGINES[name](q):
-                if _taken(c, used) or not relevant(c["text"], query):
+            cands = [c for c in ENGINES[name](q) if not _taken(c, used) and relevant(c["text"], query)
+                     and not any(m in _norm(c["text"]) for m in AI_MARKERS)]
+            if scene and name in VISION_ENGINES and cands:
+                choice = vision.pick(cands, query, scene, topic)
+                if choice is None:
+                    for c in cands[:6]:
+                        used.add(c["url"])  # o Gemini recusou: não mostra de novo
                     continue
+                cands = [choice] + [c for c in cands if c is not choice]
+            for c in cands[:3]:
+                if c.get("kind") == "video":
+                    return c, None
                 data = _download(c["url"])
                 if data:
                     return c, data
                 used.add(c["url"])  # não tenta de novo
     return None
+
+
+def grab_video(c: dict, out: Path, seconds: float = 15) -> bool:
+    """Recorta só o trecho necessário do vídeo direto do servidor, em até 1080p e sem som.
+    Filmes longos (arquivo histórico) começam a 20%, pulando cartelas de título."""
+    dur = float(c.get("duration") or 0)
+    start = c["start"] if c.get("start") is not None else (dur * 0.2 if dur > 60 else 0)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-user_agent", UA["User-Agent"],
+           "-ss", f"{start:.1f}", "-t", str(seconds), "-i", c["url"], "-an",
+           "-vf", "scale='min(1920,iw)':-2", "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "20", "-pix_fmt", "yuv420p", str(out)]
+    for attempt in range(2):
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode == 0 and out.exists() and out.stat().st_size > 50_000:
+            return True
+        time.sleep(3)
+    out.unlink(missing_ok=True)
+    return False
 
 
 # atalhos usados nos testes
@@ -355,11 +403,14 @@ def fit_16x9(img: Image.Image, w: int, h: int) -> Image.Image:
     W, H = int(w * 1.1), int(h * 1.1)
     if img.width / img.height >= 1.45:
         # foto larga: o pouco que sobra é cortado mais embaixo que em cima (rostos ficam no alto)
-        return ImageOps.fit(img, (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+        out = ImageOps.fit(img, (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+        out.info["comment"] = b"wide"
+        return out
     bg = ImageOps.fit(img, (W // 4, H // 4), Image.LANCZOS).filter(ImageFilter.GaussianBlur(6))
     bg = ImageEnhance.Brightness(bg.resize((W, H), Image.LANCZOS)).enhance(0.45)
     fg = ImageOps.contain(img, (int(W * 0.94), int(H * 0.94)), Image.LANCZOS)
     bg.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2))
+    bg.info["comment"] = b"contained"  # a montagem usa só movimento leve nestas
     return bg
 
 
@@ -419,14 +470,44 @@ def contact_sheet(out_dir: Path, rows: list[list[str]]) -> Path:
     return target
 
 
-def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = "") -> list[list[Path]]:
+def graphics_label(v: dict) -> str:
+    k = v.get("source")
+    if k == "map":
+        return " > ".join(str(p if not isinstance(p, dict) else p.get("name")).split(",")[0] for p in v.get("places", []))
+    if k == "timeline":
+        return " · ".join(str(e.get("year")) for e in v.get("events", []))
+    if k == "stat":
+        return str(v.get("value"))
+    return str(v.get("text", ""))[:40]
+
+
+def _scene(sec: dict, vi: int) -> str:
+    """O trecho da narração que toca durante a tomada vi (com um pouco de contexto antes)."""
+    words = sec.get("narration", "").split()
+    n = max(len(sec.get("visuals", [])), 1)
+    a, b = int((vi - 1) * len(words) / n), int(vi * len(words) / n)
+    return " ".join(words[max(a - 8, 0):b + 4])
+
+
+def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = "",
+          archive_searches: list[str] | None = None) -> list[list[Path]]:
     """Baixa as imagens. Devolve, para cada seção, a lista de arquivos prontos (16:9)."""
+    from . import archive, graphics
+    searches = list(archive_searches or []) + [
+        " ".join(variants(v["query"])[-1:]) for s_ in sections for v in s_.get("visuals", [])
+        if v.get("source") == "archive_video" and v.get("query")]
+    library = archive.Library(searches) if searches else None
+    gfx_jobs: list[tuple[Path, int]] = []
     w, h = channel["visual"]["width"], channel["visual"]["height"]
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "ai").mkdir(exist_ok=True)
     used: set[str] = set()
     credits, ai_prompts, result, sheet_rows = [], [], [], []
     pool: list[dict] | None = None  # fotos do tema, usadas quando uma busca não acha nada
+    from concurrent.futures import ThreadPoolExecutor
+    pool_ex = ThreadPoolExecutor(4)
+    jobs: list = []
+    (out_dir / "_posters").mkdir(exist_ok=True)
     tk = topic_keyword(topic)
 
     for si, sec in enumerate(sections, 1):
@@ -435,6 +516,21 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
             target = out_dir / f"s{si:02d}_{vi}.jpg"
             src, query = vis.get("source", "wikimedia"), vis["query"]
             hit, img, label = None, None, ""
+
+            if src in graphics.KINDS:
+                problem = graphics.validate(vis)
+                if problem is None and src == "map" and not graphics.resolve_places(vis.get("places")):
+                    problem = "lugares não encontrados no mapa"
+                if problem is None:
+                    spec_f = out_dir / f"s{si:02d}_{vi}.gfx.json"
+                    spec = {k: v for k, v in vis.items()}
+                    spec_f.write_text(json.dumps(spec, indent=1, ensure_ascii=False), encoding="utf-8")
+                    files.append(spec_f)
+                    gfx_jobs.append((spec_f, si))
+                    sheet_rows.append([f"_posters/{spec_f.stem}.jpg", f"gráfico · {src}", graphics_label(vis)])
+                    continue
+                print(f"  Tomada s{si:02d}_{vi} ({src}) virou foto: {problem}")
+                src, query = "wikimedia", vis.get("query") or topic
 
             if src == "ai":
                 mine = next((out_dir / "ai").glob(f"s{si:02d}_{vi}.*"), None)
@@ -445,7 +541,13 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                     ai_prompts.append(f"s{si:02d}_{vi}: {query}")
 
             if img is None:
-                found = find(query, src, used)
+                found = find(query, src, used, _scene(sec, vi), topic, library)
+                if found and found[0].get("kind") == "video":
+                    # o recorte do vídeo roda em paralelo (4 de cada vez) enquanto a busca segue
+                    vid = out_dir / f"s{si:02d}_{vi}.mp4"
+                    vid.unlink(missing_ok=True)
+                    jobs.append((pool_ex.submit(grab_video, found[0], vid), si, vi, len(files),
+                                 query, src, sec))
                 fallback = False
                 if found is None and tk:
                     if pool is None:
@@ -459,13 +561,8 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                             found, fallback = (c, data), True
                             break
                 if found and found[0].get("kind") == "video":
-                    hit, data = found
-                    vid = out_dir / f"s{si:02d}_{vi}{hit.get('ext', '.mp4')}"
-                    vid.write_bytes(data)
+                    hit = found[0]
                     poster = out_dir / "_posters" / f"s{si:02d}_{vi}.jpg"
-                    poster.parent.mkdir(exist_ok=True)
-                    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(vid),
-                                    "-frames:v", "1", "-vf", "scale=640:-2", str(poster)], check=False)
                     used.update({hit["url"], _key(hit)})
                     target.unlink(missing_ok=True)
                     credits.append([vid.name, hit["source"], hit["title"], hit["author"],
@@ -486,6 +583,17 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
                         img = None
 
             if img is None:
+                # nada específico: repete uma foto real desta seção ou da anterior (outro movimento)
+                prev = [f for f in files if f.suffix == ".jpg"] + \
+                       ([f for f in result[-1] if f.suffix == ".jpg"] if result else [])
+                if prev:
+                    src_img = prev[-1]
+                    img, label = Image.open(src_img), f"repete {src_img.name}"
+                    img.load()
+                    row = next((c for c in credits if c[0] == src_img.name), None)
+                    if row:
+                        credits.append([target.name] + row[1:])
+            if img is None:
                 img, label = placeholder(sec["heading"], w, h), "placeholder"
                 credits.append([target.name, "placeholder", query, "-", "-", "-"])
 
@@ -493,6 +601,62 @@ def fetch(channel: Channel, sections: list[dict], out_dir: Path, topic: str = ""
             files.append(target)
             sheet_rows.append([target.name, label, query])
         result.append(files)
+
+    # espera os recortes; o que falhou é buscado de novo (ou vira foto)
+    for fut, si, vi, idx, query, src, sec in jobs:
+        vid = out_dir / f"s{si:02d}_{vi}.mp4"
+        ok = fut.result()
+        tries = 0
+        while not ok and tries < 3:
+            tries += 1
+            found = find(query, src, used, sec.get("narration", ""), topic, library)
+            if not found:
+                break
+            used.update({found[0]["url"], _key(found[0])})
+            if found[0].get("kind") == "video":
+                ok = grab_video(found[0], vid)
+                if ok:
+                    nh = found[0]
+                    credits[:] = [c for c in credits if c[0] != vid.name] + [
+                        [vid.name, nh["source"], nh["title"], nh["author"], nh["license"], nh["page"]]]
+            else:
+                img = Image.open(io.BytesIO(found[1]))
+                tgt = out_dir / f"s{si:02d}_{vi}.jpg"
+                fit_16x9(img, w, h).save(tgt, quality=92)
+                result[si - 1][idx] = tgt
+                h2 = found[0]
+                credits[:] = [c for c in credits if c[0] != vid.name] + [
+                    [tgt.name, h2["source"], h2["title"], h2["author"], h2["license"], h2["page"]]]
+                sheet_rows[:] = [r for r in sheet_rows if r[0] != f"_posters/{vid.stem}.jpg"] + [
+                    [tgt.name, h2["source"], query]]
+                break
+        if not ok and result[si - 1][idx] == vid:
+            tgt = out_dir / f"s{si:02d}_{vi}.jpg"
+            fit_16x9(placeholder(sec["heading"], w, h), w, h).save(tgt, quality=92)
+            result[si - 1][idx] = tgt
+        if ok:
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(vid),
+                            "-frames:v", "1", "-vf", "scale=640:-2",
+                            str(out_dir / "_posters" / f"{vid.stem}.jpg")], check=False)
+    pool_ex.shutdown()
+
+    # gráficos: fundo = uma foto da mesma seção (ou da anterior), e uma prévia para a folha de contato
+    if gfx_jobs:
+        print(f"  Desenhando a prévia de {len(gfx_jobs)} gráficos...")
+    for spec_f, si in gfx_jobs:
+        spec = json.loads(spec_f.read_text(encoding="utf-8"))
+        photos = [f for k in (si, si - 1, si + 1) if 1 <= k <= len(result)
+                  for f in result[k - 1] if f.suffix == ".jpg"]
+        if photos:
+            spec["bg"] = str(photos[0].resolve())
+        spec_f.write_text(json.dumps(spec, indent=1, ensure_ascii=False), encoding="utf-8")
+        tmp = out_dir / "_posters" / f"{spec_f.stem}.mp4"
+        try:
+            graphics.render(spec, 5.0, tmp, w, h, channel["visual"]["fps"],
+                            poster=out_dir / "_posters" / f"{spec_f.stem}.jpg")
+        except Exception as e:
+            print(f"  Prévia de {spec_f.name} falhou: {e}")
+        tmp.unlink(missing_ok=True)
 
     with open(out_dir / "credits.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
