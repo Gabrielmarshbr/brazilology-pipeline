@@ -152,6 +152,23 @@ def cmd_build(a, ch):
     print(f"Tempo total: {(time.time() - t0) / 60:.1f} min")
 
 
+def cmd_voice(a, ch):
+    """Refaz só a narração (ex.: depois de mexer no pronunciation.yaml) e remonta o vídeo com as
+    mesmas imagens. Diferente do build, não busca imagens de novo."""
+    data, vdir = _load(a.slug)
+    if "durations" not in data:
+        sys.exit("Rode o build completo primeiro.")
+    t0 = time.time()
+    print("Refazendo a narração...")
+    data["durations"] = tts.narrate(ch, data["sections"], vdir / "audio")
+    tts.join_audio(vdir / "audio", vdir / "narration.wav")
+    _save(data, vdir)
+    print(f"Narração: {sum(data['durations']) / 60:.1f} min")
+    if not a.no_render:
+        _render(ch, data, vdir)
+    print(f"Tempo total: {(time.time() - t0) / 60:.1f} min")
+
+
 def cmd_images(a, ch):
     data, vdir = _load(a.slug)
     _images(ch, data, vdir)
@@ -204,6 +221,9 @@ def main():
     b = sub.add_parser("build")
     b.add_argument("slug")
     b.add_argument("--force", action="store_true", help="roda mesmo sem aprovar o roteiro")
+    v = sub.add_parser("voice", help="refaz só a narração e remonta o vídeo (mesmas imagens)")
+    v.add_argument("slug")
+    v.add_argument("--no-render", action="store_true", help="só a narração, sem remontar")
     m = sub.add_parser("music", help="troca só a música do vídeo pronto (rápido)")
     m.add_argument("slug")
     m.add_argument("--mood", choices=music.MOODS, help="clima da trilha")
@@ -217,7 +237,8 @@ def main():
     a = p.parse_args()
     ch = load_channel(a.channel)
     {"new": cmd_new, "approve": cmd_approve, "build": cmd_build, "images": cmd_images,
-     "render": cmd_render, "music": cmd_music, "visuals": cmd_visuals, "reshot": cmd_reshot, "list": cmd_list}[a.cmd](a, ch)
+     "render": cmd_render, "music": cmd_music, "visuals": cmd_visuals, "reshot": cmd_reshot, "voice": cmd_voice,
+     "list": cmd_list}[a.cmd](a, ch)
 
 
 if __name__ == "__main__":

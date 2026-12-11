@@ -8,6 +8,7 @@ import asyncio
 import json
 import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -18,10 +19,42 @@ from .config import Channel
 SAMPLE_RATE = 24000
 
 
-def apply_pronunciation(text: str, table: dict[str, str]) -> str:
-    for word, spoken in sorted(table.items(), key=lambda kv: -len(kv[0])):
-        text = re.sub(re.escape(word), spoken, text, flags=re.IGNORECASE)
-    return text
+def _ipa(ps: str) -> str:
+    # o Kokoro só conhece o til como acento separado (õ -> o + ̃) e o g fonético (ɡ)
+    return unicodedata.normalize("NFD", ps).replace("g", "ɡ").replace("-", " ")
+
+
+def _spoken(key: str, value: str, found: str, ipa: bool) -> str:
+    """O que a voz recebe no lugar de `found` (o trecho do roteiro que casou com `key`)."""
+    parts = re.findall(r"/[^/]+/|\S+", value.strip())
+    if not any(p.startswith("/") for p in parts):
+        return value  # grafia à inglesa (formato antigo)
+    expanded = []
+    for p in parts:
+        expanded += [("/", x) for x in p[1:-1].split()] if p.startswith("/") else [("", p)]
+    words = found.split()
+    if len(words) != len(expanded):
+        raise SystemExit(f"pronunciation.yaml: '{key}' tem {len(words)} palavra(s) e "
+                         f"{len(expanded)} pronúncia(s); o número precisa bater.")
+    if not ipa:  # Edge TTS não lê fonética: fica a palavra original
+        return found
+    return " ".join(f"[{w}](/{_ipa(ps)}/)" if kind else w for w, (kind, ps) in zip(words, expanded))
+
+
+def apply_pronunciation(text: str, table: dict[str, str], ipa: bool = True) -> str:
+    """Troca as palavras em português pela pronúncia brasileira (fonética IPA no formato de link
+    do Kokoro: [Fordlândia](/fɔɾʤilˈɐ̃ʤjɐ/)). Tudo numa passada só, a frase mais longa primeiro,
+    para "Rio de Janeiro" não virar "Rio" + "de" + "Janeiro" trocados duas vezes."""
+    if not table:
+        return text
+    keys = sorted(table, key=len, reverse=True)
+    lower = {k.lower(): k for k in keys}
+    pat = re.compile(r"(?<![\w\[])(" + "|".join(re.escape(k) for k in keys) + r")(?![\w\]])",
+                     re.IGNORECASE)
+    def sub(m):
+        key = lower[m.group(1).lower()]
+        return _spoken(key, str(table[key]), m.group(1), ipa)
+    return pat.sub(sub, text)
 
 
 def _kokoro(texts: list[str], voice: str, speed: float, out_dir: Path) -> list[Path]:
@@ -78,8 +111,9 @@ def _edge(texts: list[str], voice: str, speed: float, out_dir: Path) -> list[Pat
 def narrate(channel: Channel, sections: list[dict], out_dir: Path) -> list[float]:
     out_dir.mkdir(parents=True, exist_ok=True)
     v = channel["voice"]
-    texts = [apply_pronunciation(s["narration"], channel.pronunciation) for s in sections]
-    if v.get("engine", "kokoro") == "edge":
+    kokoro = v.get("engine", "kokoro") != "edge"
+    texts = [apply_pronunciation(s["narration"], channel.pronunciation, ipa=kokoro) for s in sections]
+    if not kokoro:
         paths = _edge(texts, v["edge_voice"], v.get("speed", 1.0), out_dir)
     else:
         paths = _kokoro(texts, v["kokoro_voice"], v.get("speed", 1.0), out_dir)
